@@ -134,3 +134,25 @@ def test_http_model_timeout_returns_503_with_unchanged_state(
         s = client.get("/api/sessions/t503")
         assert s.status_code == 200
         assert s.json()["state"]["room"] == "courtyard"
+
+
+def test_frontend_static_assets_served(tmp_path: Path, fixtures_dir: Path) -> None:
+    cfg = _make_settings(tmp_path, fixtures_dir, mock_llm=True)
+    app = create_app(cfg)
+    with TestClient(app) as client:
+        for asset_path in (
+            "/",
+            "/css/tokens.css",
+            "/css/base.css",
+            "/css/layout.css",
+            "/css/components.css",
+            "/css/responsive.css",
+            "/js/game.js",
+            "/js/api.js",
+            "/js/ui.js",
+            "/js/debug.js",
+            "/js/state.js",
+            "/assets/lantern-crest.svg",
+        ):
+            res = client.get(asset_path)
+            assert res.status_code == 200, f"Failed loading frontend asset {asset_path}"

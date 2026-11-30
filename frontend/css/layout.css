@@ -1,0 +1,163 @@
+/* Desktop-First 1280px Literary Adventure Layout */
+.app-shell {
+  position: relative;
+  z-index: var(--z-base);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 1520px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+/* Header */
+.app-header {
+  height: var(--header-height);
+  min-height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
+  background: linear-gradient(180deg, rgba(20, 28, 43, 0.96), rgba(14, 20, 31, 0.96));
+  border-bottom: var(--border-brass);
+  z-index: var(--z-sticky);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-brass-bright);
+}
+
+.brand-tagline {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-light-muted);
+}
+
+.header-context {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Main Workspace */
+.workspace-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+}
+
+/* Narrative Stage (Primary Visual Focus) */
+.narrative-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--surface-parchment);
+  color: var(--ink-primary);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(197, 155, 69, 0.55);
+  box-shadow: var(--shadow-manuscript);
+  overflow: hidden;
+  position: relative;
+}
+
+.narrative-stage::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(154, 120, 62, 0.22);
+  border-radius: calc(var(--radius-lg) - 4px);
+  pointer-events: none;
+}
+
+.manuscript-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  background: linear-gradient(180deg, var(--surface-parchment-deep), rgba(235, 225, 205, 0.7));
+  border-bottom: 1px solid var(--surface-rule);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.story-feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  scroll-behavior: smooth;
+}
+
+.composer-dock {
+  background: var(--surface-parchment-deep);
+  border-top: 1px solid var(--surface-rule);
+  padding: var(--space-4) var(--space-6);
+  position: relative;
+  z-index: 2;
+}
+
+/* Game-State Sidebar */
+.state-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+
+/* Collapsible Developer Console */
+.dev-console-drawer {
+  background: var(--bg-console);
+  border-top: var(--border-brass);
+  height: 300px;
+  min-height: 220px;
+  max-height: 45vh;
+  display: flex;
+  flex-direction: column;
+  z-index: var(--z-drawer);
+}
+
+.dev-console-drawer.hidden {
+  display: none;
+}

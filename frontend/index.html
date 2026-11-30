@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANTERN — AI Interactive Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/lantern-crest.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Application Bar -->
+    <header class="app-header">
+      <div class="brand-group">
+        <img src="/assets/lantern-crest.svg" alt="" class="brand-logo" width="36" height="36" />
+        <div class="brand-titles">
+          <span class="brand-name">LANTERN</span>
+          <span class="brand-tagline">AI-Powered Interactive Fiction</span>
+        </div>
+        <span id="fixture-badge" class="pill pill-fixture hidden" title="Temporary non-authoritative development fixture active">
+          Dev Fixture Active
+        </span>
+      </div>
+
+      <div class="header-context">
+        <span id="header-location" class="pill pill-location" title="Current Chapter and Location">
+          Loading world…
+        </span>
+        <span id="header-model-status" class="pill" title="Active AI Parser / Narrator Mode">
+          <span id="model-status-dot" class="status-dot"></span>
+          <span id="model-status-label">Connecting…</span>
+        </span>
+      </div>
+
+      <nav class="header-actions" aria-label="Game Controls">
+        <button id="btn-new-game" type="button" class="btn btn-brass" title="Start a fresh adventure">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10 3a7 7 0 1 0 6.32 9.99.75.75 0 1 1 1.36.64A8.5 8.5 0 1 1 16.01 4h.24a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75v-2.5a.75.75 0 0 1 1.5 0v.72A8.48 8.48 0 0 0 10 3z"/>
+          </svg>
+          <span>New Game</span>
+        </button>
+
+        <button id="btn-save-game" type="button" class="btn" title="Save current progress">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M4 3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.414a2 2 0 0 0-.586-1.414l-1.414-1.414A2 2 0 0 0 14.586 3H4zm2 1.5h6v3.5H6V4.5zm0 6.5h8v4.5H6V11z"/>
+          </svg>
+          <span>Save</span>
+        </button>
+
+        <button id="btn-load-game" type="button" class="btn" title="Load a saved chapter">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M3 5a2 2 0 0 1 2-2h3.172a2 2 0 0 1 1.414.586l1 1A2 2 0 0 0 12 5.172H15a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z"/>
+          </svg>
+          <span>Load</span>
+        </button>
+
+        <button id="btn-toggle-console" type="button" class="btn" aria-expanded="false" aria-controls="dev-console" title="Toggle Developer Console (Alt+D)">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M3.25 4A2.25 2.25 0 0 0 1 6.25v7.5A2.25 2.25 0 0 0 3.25 16h13.5A2.25 2.25 0 0 0 19 13.75v-7.5A2.25 2.25 0 0 0 16.75 4H3.25zm2.47 4.22a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1 0 1.06l-2.25 2.25a.75.75 0 1 1-1.06-1.06L7.44 11 5.72 9.28a.75.75 0 0 1 0-1.06zM10.75 12a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5h-3.5z" clip-rule="evenodd"/>
+          </svg>
+          <span>Console</span>
+        </button>
+
+        <button id="btn-help" type="button" class="btn" title="Help and keyboard shortcuts (?)">
+          <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM8.94 6.94a.75.75 0 1 1-1.06-1.06 3 3 0 1 1 4.24 4.24c-.25.25-.49.45-.7.63-.27.22-.42.36-.42.75a.75.75 0 0 1-1.5 0c0-.95.46-1.44.92-1.83.22-.18.42-.35.6-.52a1.5 1.5 0 0 0-2.08-2.21zM10 15a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" clip-rule="evenodd"/>
+          </svg>
+          <span>Help</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Primary Adventure Workspace -->
+    <main class="workspace-grid">
+      <!-- Narrative Manuscript Area -->
+      <section class="narrative-stage" aria-label="Adventure Chronicle">
+        <div class="manuscript-banner">
+          <span id="world-title-banner">Chronicle</span>
+          <span id="session-turn-badge">Session — · Turn 0</span>
+        </div>
+
+        <div id="story-feed" class="story-feed" aria-live="polite" tabindex="0"></div>
+
+        <div class="composer-dock">
+          <div id="example-chips-bar" class="example-chips-bar hidden" aria-label="Suggested starter commands"></div>
+
+          <form id="composer-form" class="composer-form" novalidate>
+            <div class="composer-input-wrap">
+              <label for="command-input" class="sr-only">Command your next move</label>
+              <textarea
+                id="command-input"
+                class="composer-textarea"
+                rows="1"
+                maxlength="500"
+                placeholder="What do you do? (e.g. look around, go east, take note, talk to merchant…)"
+                autocomplete="off"
+              ></textarea>
+              <div class="composer-hint-row">
+                <span id="composer-error" class="composer-validation-error" role="alert"></span>
+                <span>Enter to act · Shift+Enter for newline · Alt+D for Console</span>
+              </div>
+            </div>
+            <button id="submit-btn" type="submit" class="btn btn-brass composer-submit">
+              Act
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Live Authoritative Game-State Sidebar -->
+      <aside class="state-sidebar" aria-label="Character and World State">
+        <section class="sidebar-card" aria-labelledby="card-room-title">
+          <div class="card-header">
+            <h2 id="card-room-title" class="card-title">Current Room</h2>
+            <span id="sidebar-status-badge" class="game-status-badge playing">playing</span>
+          </div>
+          <div>
+            <h3 id="sidebar-room-name" class="room-title">—</h3>
+            <div id="sidebar-room-chapter" class="room-chapter"></div>
+          </div>
+          <p id="sidebar-room-desc" class="room-desc"></p>
+          <div>
+            <div class="vital-label" style="margin-bottom: 6px;">Exits</div>
+            <div id="sidebar-exits" class="exits-grid"></div>
+          </div>
+        </section>
+
+        <section class="sidebar-card" aria-labelledby="card-vitals-title">
+          <div class="card-header">
+            <h2 id="card-vitals-title" class="card-title">Vitals &amp; Satchel</h2>
+            <span id="sidebar-capacity-label" class="entity-sub">0 / 5 items</span>
+          </div>
+          <div class="vitals-grid">
+            <div id="vital-health-box" class="vital-box">
+              <span class="vital-label">Health</span>
+              <span id="sidebar-health" class="vital-value">10 / 10</span>
+              <div class="meter-track" aria-hidden="true">
+                <div id="sidebar-health-bar" class="meter-fill" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div id="vital-coins-box" class="vital-box">
+              <span class="vital-label">Coins</span>
+              <span id="sidebar-coins" class="vital-value">5</span>
+              <span class="entity-sub">Brass Crowns</span>
+            </div>
+          </div>
+
+          <ul id="sidebar-inventory" class="entity-list" aria-label="Inventory items"></ul>
+        </section>
+
+        <section class="sidebar-card" aria-labelledby="card-nearby-title">
+          <div class="card-header">
+            <h2 id="card-nearby-title" class="card-title">In This Location</h2>
+          </div>
+          <div class="vital-label">Visible Items</div>
+          <ul id="sidebar-room-items" class="entity-list"></ul>
+          <div class="vital-label" style="margin-top: 4px;">Characters</div>
+          <ul id="sidebar-room-npcs" class="entity-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Toggleable Developer Trace Console -->
+    <section id="dev-console" class="dev-console-drawer hidden" aria-label="Developer Trace Console">
+      <div class="console-toolbar">
+        <div class="console-meta-strip">
+          <span class="console-metric">Session: <strong id="dbg-session-id">—</strong></span>
+          <span class="console-metric">Turn: <strong id="dbg-turn-id">—</strong></span>
+          <span class="console-metric">Model: <strong id="dbg-model-id">—</strong></span>
+          <span class="console-metric">Parser: <strong id="dbg-lat-parser">0ms</strong></span>
+          <span class="console-metric">Engine: <strong id="dbg-lat-engine">0ms</strong></span>
+          <span class="console-metric">Narrator: <strong id="dbg-lat-narrator">0ms</strong></span>
+          <span class="console-metric">Total: <strong id="dbg-lat-total">0ms</strong></span>
+        </div>
+        <div class="console-controls">
+          <label for="dbg-turn-select" class="sr-only">Select trace turn</label>
+          <select id="dbg-turn-select" class="console-select"></select>
+          <button id="btn-close-console" type="button" class="btn">Close</button>
+        </div>
+      </div>
+
+      <div class="console-grid">
+        <div class="console-pane">
+          <h3 class="console-pane-title">1. Input &amp; Model Request / Raw Response</h3>
+          <div class="console-kv">
+            <span class="console-k">Player Input</span>
+            <pre id="dbg-player-input" class="console-pre">—</pre>
+          </div>
+          <div class="console-kv">
+            <span class="console-k">Model Request Metadata</span>
+            <pre id="dbg-request-meta" class="console-pre">{}</pre>
+          </div>
+          <div class="console-kv">
+            <span class="console-k">Raw Model Response</span>
+            <pre id="dbg-raw-response" class="console-pre">—</pre>
+          </div>
+        </div>
+
+        <div class="console-pane">
+          <h3 class="console-pane-title">2. Parsed Actions, Schema &amp; Rule Decisions</h3>
+          <div class="console-kv">
+            <span class="console-k">Schema Validation</span>
+            <pre id="dbg-schema-validation" class="console-pre">{}</pre>
+          </div>
+          <div class="console-kv">
+            <span class="console-k">Parsed Actions</span>
+            <pre id="dbg-parsed-actions" class="console-pre">[]</pre>
+          </div>
+          <div class="console-kv">
+            <span class="console-k">Rule-Engine Decisions &amp; Rejections</span>
+            <pre id="dbg-engine-decisions" class="console-pre">[]</pre>
+          </div>
+        </div>
+
+        <div class="console-pane">
+          <h3 class="console-pane-title">3. State Before &amp; After Execution</h3>
+          <div class="console-kv">
+            <span class="console-k">State Before Execution</span>
+            <pre id="dbg-state-before" class="console-pre">{}</pre>
+          </div>
+          <div class="console-kv">
+            <span class="console-k">State After Execution</span>
+            <pre id="dbg-state-after" class="console-pre">{}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Save Modal -->
+  <div id="modal-save" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-save-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-save-title" class="modal-title">Save Chapter</h2>
+        <button type="button" class="btn modal-close" data-close-modal="modal-save">Close</button>
+      </div>
+      <p class="room-desc">Preserve your current room, inventory, coins, flags, and chronicle in SQLite.</p>
+      <form id="save-form" style="display:flex; flex-direction:column; gap:12px;">
+        <label for="save-slot-input" class="vital-label">Save Slot Name (letters, numbers, -, _)</label>
+        <input id="save-slot-input" class="modal-input" type="text" maxlength="64" placeholder="e.g. chapter_1_alcove" required />
+        <button type="submit" class="btn btn-brass">Save Progress</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Load Modal -->
+  <div id="modal-load" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-load-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-load-title" class="modal-title">Load Saved Chapter</h2>
+        <button type="button" class="btn modal-close" data-close-modal="modal-load">Close</button>
+      </div>
+      <div id="save-slots-list" class="save-list"></div>
+    </div>
+  </div>
+
+  <!-- Help & Shortcuts Modal -->
+  <div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-help-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-help-title" class="modal-title">Adventurer's Reference</h2>
+        <button type="button" class="btn modal-close" data-close-modal="modal-help">Close</button>
+      </div>
+      <p class="room-desc">
+        Explore using natural language. Every action is interpreted by the AI parser and strictly verified by the deterministic rule engine.
+      </p>
+      <div class="console-kv">
+        <span class="console-k">Supported Action Types (8)</span>
+        <pre class="console-pre">move      — "go north", "walk east", "climb up"
+take      — "take note", "pick up brass key"
+drop      — "drop cloak"
+use       — "use herbal tonic", "unlock gate with brass key"
+talk      — "talk to tomas", "ask tomas about cellar"
+trade     — "buy wool cloak", "sell tin token"
+look      — "look around", "inspect sundial"
+inventory — "inventory", "check bag"</pre>
+      </div>
+      <div class="console-kv">
+        <span class="console-k">Keyboard Shortcuts</span>
+        <pre class="console-pre">Enter        — Submit command
+Shift+Enter  — Insert newline in command input
+Alt+D        — Toggle Developer Trace Console
+?            — Open Help (when input is unfocused)
+Escape       — Close active dialog</pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="/js/game.js"></script>
+</body>
+</html>

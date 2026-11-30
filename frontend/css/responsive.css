@@ -1,0 +1,34 @@
+/* Responsive Breakpoints (optimized around 1280px desktop, graceful down to mobile) */
+@media (max-width: 1120px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    padding: var(--space-4);
+    gap: var(--space-4);
+  }
+  .console-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .app-header {
+    flex-wrap: wrap;
+    height: auto;
+    padding: var(--space-3) var(--space-4);
+  }
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .narrative-stage {
+    min-height: 62vh;
+  }
+  .story-feed {
+    padding: var(--space-4);
+  }
+}

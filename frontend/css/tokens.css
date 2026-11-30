@@ -1,0 +1,96 @@
+/* LANTERN Design System Tokens (4px spacing grid) */
+:root {
+  /* Midnight Navy & Charcoal Chrome */
+  --bg-obsidian: #0b1018;
+  --bg-midnight: #111826;
+  --bg-charcoal: #172030;
+  --bg-panel-elevated: #1e293d;
+  --bg-console: #0d131d;
+
+  /* Warm Parchment & Ivory Story Surfaces */
+  --surface-parchment: #f4eee1;
+  --surface-parchment-deep: #ebe1cd;
+  --surface-parchment-card: #f9f5eb;
+  --surface-rule: #d5c6a8;
+  --surface-rule-soft: rgba(124, 98, 56, 0.2);
+
+  /* Ink & Text Hierarchy */
+  --ink-primary: #221b14;
+  --ink-secondary: #584a39;
+  --ink-muted: #7b6c57;
+  --text-light: #efe8da;
+  --text-light-muted: #a9b4c7;
+  --text-light-dim: #7b879c;
+
+  /* Antique Brass & Soft Amber Accents */
+  --accent-brass: #c59b45;
+  --accent-brass-bright: #e0b861;
+  --accent-brass-dim: #8a6a2a;
+  --glow-amber: rgba(224, 184, 97, 0.16);
+  --glow-amber-strong: rgba(224, 184, 97, 0.28);
+
+  /* Semantic Status Colors */
+  --status-valid: #2b744b;
+  --status-valid-bg: rgba(43, 116, 75, 0.12);
+  --status-invalid: #9a3434;
+  --status-invalid-bg: rgba(154, 52, 52, 0.11);
+  --status-clarify: #235d78;
+  --status-clarify-bg: rgba(35, 93, 120, 0.11);
+  --status-trade: #8c5a18;
+  --status-trade-bg: rgba(197, 155, 69, 0.16);
+  --status-danger-bright: #e06c6c;
+  --status-ok-bright: #5ec289;
+
+  /* Typography */
+  --font-serif: "Literata", "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-story: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radii & Borders */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --border-brass: 1px solid rgba(197, 155, 69, 0.34);
+  --border-dark: 1px solid rgba(255, 255, 255, 0.08);
+
+  /* Shadows */
+  --shadow-manuscript: 0 18px 42px rgba(5, 8, 15, 0.48), inset 0 0 60px rgba(173, 137, 74, 0.08);
+  --shadow-card: 0 4px 14px rgba(5, 8, 15, 0.25);
+  --shadow-modal: 0 24px 60px rgba(2, 5, 12, 0.72);
+
+  /* Motion & Dimensions */
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --duration-slow: 360ms;
+  --header-height: 64px;
+  --sidebar-width: 344px;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-modal: 60;
+  --z-toast: 80;
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px var(--bg-midnight), 0 0 0 4px var(--accent-brass-bright);
+}
