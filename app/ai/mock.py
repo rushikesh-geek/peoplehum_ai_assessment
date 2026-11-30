@@ -275,6 +275,18 @@ class MockParser:
                 actions=[],
             )
 
+        if re.search(r"\b(?:don't|do not|never)\b", lowered):
+            return ParserResponseModel(
+                needs_clarification=True,
+                clarification_question="Your instructions appear contradictory. What clear action would you like to perform?",
+            )
+
+        if re.search(r"\s+\bor\b\s+", lowered):
+            return ParserResponseModel(
+                needs_clarification=True,
+                clarification_question="Your command lists alternatives separated by 'or'. Which specific action do you want to take?",
+            )
+
         clauses = _split_clauses(player_input, world)
         if len(clauses) > max_actions:
             return ParserResponseModel(
@@ -301,7 +313,11 @@ class MockParser:
         prior_actions: list[GameAction] | None = None,
     ) -> GameAction | ParserResponseModel:
         text = clause.strip().rstrip(".!?")
-        low = text.lower()
+        low = re.sub(
+            r"^(?:please|kindly|can you|could you|would you|i want to|i would like to|i'd like to|let's|lets)\s+",
+            "",
+            text.lower(),
+        ).strip()
         tokens = low.split()
         if not tokens:
             return ParserResponseModel(
@@ -351,7 +367,13 @@ class MockParser:
 
         # Move
         if first in _MOVE_VERBS:
-            rest = _strip_articles(re.sub(r"^(?:go|walk|head|move|travel|climb|descend|step|run|enter)(?:\s+to)?\s*", "", low))
+            rest = _strip_articles(
+                re.sub(
+                    r"^(?:go|walk|head|move|travel|climb|descend|step|run|enter)(?:\s+(?:over|toward|towards|into|inside|to))*\s*",
+                    "",
+                    low,
+                )
+            )
             if not rest or rest in {"somewhere", "anywhere", "away"}:
                 exits = ", ".join(sorted(world.rooms[state.room].exits.keys()))
                 return ParserResponseModel(

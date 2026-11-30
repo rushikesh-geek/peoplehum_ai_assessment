@@ -35,3 +35,20 @@ def test_http_eval_runner_passes_candidate_and_adversarial_suites(
     assert off["status"] == "unavailable_not_supplied"
     assert off["action_accuracy"] is None
     assert off["walkthrough_success"] is None
+
+
+def test_critical_gates_fail_on_rule_violation_or_low_accuracy() -> None:
+    bad_report = {
+        "candidate_authored_evaluation": {
+            "status": "completed",
+            "rule_violations": 1,
+            "walkthrough_success": True,
+            "action_accuracy": 1.0,
+        },
+        "adversarial_evaluation": {
+            "rule_violations": 0,
+            "passed_cases": 53,
+            "total_cases": 53,
+        },
+    }
+    assert _critical_gates_passed(bad_report) is False
