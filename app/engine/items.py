@@ -180,8 +180,31 @@ def execute_use(
             for d, ex in room.exits.items()
             if ex.locked and ex.key_item == item_id
         ]
-        if action.target and action.target in room.exits:
-            matching_exits = [(d, ex) for d, ex in matching_exits if d == action.target or ex.door_id == action.target]
+        if action.target is not None:
+            t_norm = action.target.strip().lower().replace(" ", "_")
+            generic_door_words = {"door", "gate", "hatch", "lock", "keyhole"}
+            named_exits = [
+                (d, ex)
+                for d, ex in room.exits.items()
+                if d.lower() == t_norm or (ex.door_id and ex.door_id.lower() == t_norm)
+            ]
+            if named_exits:
+                matching_exits = [
+                    (d, ex)
+                    for d, ex in matching_exits
+                    if d.lower() == t_norm or (ex.door_id and ex.door_id.lower() == t_norm)
+                ]
+            elif t_norm not in generic_door_words:
+                return (
+                    ActionExecutionResult(
+                        type=ActionType.USE,
+                        args=args,
+                        valid=False,
+                        reason="invalid_target",
+                        message=f"You cannot use the {item_def.name} on '{action.target}'.",
+                    ),
+                    None,
+                )
         if not matching_exits:
             return (
                 ActionExecutionResult(

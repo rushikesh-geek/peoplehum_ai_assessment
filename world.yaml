@@ -1,0 +1,454 @@
+# ==============================================================================
+# LANTERN — THE SILENT BEACON
+# Candidate-Authored Fallback World (Independently Created)
+#
+# NOTE: The PeopleHum candidate-specific starter kit (world.yaml, RULES.md,
+# sample_sessions.jsonl, walkthrough.txt) was not supplied. Per the brief's
+# fallback policy, this original 8-room, 12-item, 2-locked-door, 1-shopkeeper
+# world was authored independently for full end-to-end verification.
+# ==============================================================================
+
+metadata:
+  title: "LANTERN — The Silent Beacon"
+  subtitle: "Candidate-Authored Fallback World (Official Starter Kit Not Supplied)"
+  authoritative: true
+  fixture_warning: null
+  version: "1.0-candidate-authored"
+  intro_narration: >
+    Sea mist coils across the Harbor Gate at dusk. Above the stone cliff, the
+    great coastal lighthouse stands dark and silent, its rotating beacon frozen
+    before the coming squall. An iron grate bars the northern archive entrance,
+    lamplight glows from the Saltwind Exchange to the east, and spray-slick steps
+    descend south toward the lower tide causeway.
+
+rules:
+  inventory_capacity: 5
+  min_health: 0
+  max_health: 10
+  default_unlock_mode: "either"
+  consumes_key_on_unlock: false
+  default_sell_price_ratio: 0.5
+  sell_price_rounding: "floor"
+
+initial_state:
+  room: "harbor_gate"
+  inventory: []
+  health: 10
+  coins: 5
+  flags: {}
+  status: "playing"
+
+rooms:
+  harbor_gate:
+    id: "harbor_gate"
+    name: "Harbor Gate"
+    chapter: "Chapter I — The Darkened Coast"
+    description: >
+      Weathered sea-wall stones frame a quiet harbor courtyard. A heavy bronze
+      harbor bell hangs bolted beside an iron grate barring the northern archway
+      into the Keeper's Archive. Warm lantern light spills from the Saltwind
+      Exchange to the east, while wet stone steps drop south toward the sea.
+    exits:
+      east:
+        target_room: "salt_market"
+        description: "An open timber doorway leading into Maren's Saltwind Exchange."
+      south:
+        target_room: "tide_steps"
+        description: "Steep stone steps descending into cold breaking surf spray."
+      north:
+        target_room: "archive_hall"
+        description: "A riveted iron grate sealing the Keeper's Archive."
+        locked: true
+        key_item: "iron_gate_key"
+        unlock_mode: "either"
+        unlock_flag: "iron_grate_unlocked"
+        door_id: "iron_grate"
+        blocked_message: "The iron grate is bolted fast; only the iron gate key will turn its lock."
+    items:
+      - "harbor_bell"
+      - "driftwood_ledger"
+      - "tarnished_compass"
+    npcs: []
+    effects: []
+
+  salt_market:
+    id: "salt_market"
+    name: "Saltwind Exchange"
+    chapter: "Chapter I — The Darkened Coast"
+    description: >
+      Shelves of waxed storm gear, amber flasks, and coiled cordage fill this
+      dry timber chandlery. Behind a salt-scarred counter, Maren watches the
+      weather vane while tending the harbor ledger.
+    exits:
+      west:
+        target_room: "harbor_gate"
+        description: "Step back onto the stone flagstones of the Harbor Gate."
+    items:
+      - "sea_salt_biscuit"
+    npcs:
+      - "maren"
+    effects: []
+
+  tide_steps:
+    id: "tide_steps"
+    name: "Tide-Washed Steps"
+    chapter: "Chapter II — The Lower Causeway"
+    description: >
+      Freezing swells crash against slick granite stairs cut into the cliffside.
+      A sheltered timber boathouse doorway opens to the east just above the surf
+      line, while the upper steps climb north back to the Harbor Gate.
+    exits:
+      north:
+        target_room: "harbor_gate"
+        description: "Climb back up to the Harbor Gate courtyard."
+      east:
+        target_room: "boathouse"
+        description: "Enter the sheltered Sunken Boathouse along the sea wall."
+    items: []
+    npcs: []
+    effects:
+      - id: "freezing_surf"
+        trigger: "on_enter"
+        once: false
+        unless_item: "oilskin_coat"
+        health_delta: -3
+        message: "Icy sea spray drenches your sleeves on the slick steps, draining warmth (-3 health)."
+
+  boathouse:
+    id: "boathouse"
+    name: "Sunken Boathouse"
+    chapter: "Chapter II — The Lower Causeway"
+    description: >
+      Salt-crusted oar racks and a half-swamped skiff rest beneath low oak beams.
+      A copper-bound keeper's locker sits propped dry against the landward wall.
+    exits:
+      west:
+        target_room: "tide_steps"
+        description: "Step back onto the Tide-Washed Steps."
+    items:
+      - "iron_gate_key"
+      - "silver_locket"
+    npcs: []
+    effects: []
+
+  archive_hall:
+    id: "archive_hall"
+    name: "Keeper's Archive"
+    chapter: "Chapter III — The Sealed Tower"
+    description: >
+      Tall cedar map cabinets line the circular base of the lighthouse tower.
+      Storm shutters rattle faintly overhead as a spiral iron stair ascends into
+      the mechanical loft above.
+    exits:
+      south:
+        target_room: "harbor_gate"
+        description: "Pass through the iron grate back to the Harbor Gate."
+        locked: true
+        key_item: "iron_gate_key"
+        unlock_mode: "either"
+        unlock_flag: "iron_grate_unlocked"
+        door_id: "iron_grate"
+        blocked_message: "The iron grate is locked from the gatehouse side."
+      up:
+        target_room: "gear_loft"
+        description: "Climb the spiral iron stair to the Clockwork Gear Loft."
+    items:
+      - "prism_lens"
+      - "winding_crank"
+    npcs: []
+    effects: []
+
+  gear_loft:
+    id: "gear_loft"
+    name: "Clockwork Gear Loft"
+    chapter: "Chapter III — The Sealed Tower"
+    description: >
+      Great bronze cogwheels and counterweights fill the tower's middle chamber,
+      standing idle until wound by a square-socket crank. Overhead, a heavy brass
+      ceiling hatch bars the climb into the storm gallery.
+    exits:
+      down:
+        target_room: "archive_hall"
+        description: "Descend the spiral stair to the Keeper's Archive."
+      up:
+        target_room: "lantern_gallery"
+        description: "A riveted brass floor hatch opening into the Storm Gallery."
+        locked: true
+        key_item: "brass_hatch_key"
+        unlock_mode: "either"
+        unlock_flag: "brass_hatch_unlocked"
+        door_id: "brass_hatch"
+        blocked_message: "The brass hatch overhead is latched shut and requires the brass hatch key."
+    items:
+      - "brass_hatch_key"
+    npcs: []
+    effects: []
+
+  lantern_gallery:
+    id: "lantern_gallery"
+    name: "Storm Gallery"
+    chapter: "Chapter IV — The Ascent"
+    description: >
+      Rain lashes thick curved mullions around the outer watch gallery. Through
+      streaked glass, dark reefs lie unlit below while a narrow iron ladder rises
+      into the Beacon Crown.
+    exits:
+      down:
+        target_room: "gear_loft"
+        description: "Climb down through the brass hatch into the Gear Loft."
+        locked: true
+        key_item: "brass_hatch_key"
+        unlock_mode: "either"
+        unlock_flag: "brass_hatch_unlocked"
+        door_id: "brass_hatch"
+        blocked_message: "The brass hatch below is locked."
+      up:
+        target_room: "beacon_crown"
+        description: "Ascend the narrow iron ladder into the Beacon Crown."
+    items: []
+    npcs: []
+    effects: []
+
+  beacon_crown:
+    id: "beacon_crown"
+    name: "The Beacon Crown"
+    chapter: "Chapter IV — The Ascent"
+    description: >
+      At the summit of the silent tower stands a hollow bronze reflector housing
+      with an empty lens cradle and a dry ignition basin overlooking the reefs.
+    exits:
+      down:
+        target_room: "lantern_gallery"
+        description: "Descend the ladder to the Storm Gallery."
+    items: []
+    npcs: []
+    effects: []
+
+items:
+  harbor_bell:
+    id: "harbor_bell"
+    name: "Bronze Harbor Bell"
+    aliases: ["bell", "bronze bell"]
+    description: "A salt-greened fog bell bolted immovably into the harbor masonry."
+    portable: false
+    consumable: false
+    value: 0
+    use_rules: []
+
+  driftwood_ledger:
+    id: "driftwood_ledger"
+    name: "Driftwood Ledger"
+    aliases: ["ledger", "logbook", "book"]
+    description: "A damp watchman's log noting: 'Gate key stowed in the lower boathouse; wear oilskin on the steps.'"
+    portable: true
+    consumable: false
+    value: 2
+    use_rules: []
+
+  tarnished_compass:
+    id: "tarnished_compass"
+    name: "Tarnished Compass"
+    aliases: ["compass", "pocket compass"]
+    description: "A cracked pocket compass with intact brass casing valued by coastal chandlers."
+    portable: true
+    consumable: false
+    value: 4
+    use_rules: []
+
+  sea_salt_biscuit:
+    id: "sea_salt_biscuit"
+    name: "Sea-Salt Biscuit"
+    aliases: ["biscuit", "hardtack", "ration"]
+    description: "A crisp baked harbor ration that restores +2 health when eaten."
+    portable: true
+    consumable: true
+    value: 2
+    use_rules:
+      - id: "eat_biscuit"
+        target: null
+        health_delta: 2
+        consumes_item: true
+        message: "You eat the crisp sea-salt biscuit, steadying your breath (+2 health)."
+
+  iron_gate_key:
+    id: "iron_gate_key"
+    name: "Iron Gate Key"
+    aliases: ["iron key", "gate key"]
+    description: "A forged iron warded key etched with the Keeper's Archive mark."
+    portable: true
+    consumable: false
+    value: 0
+    use_rules:
+      - id: "unlock_iron_grate"
+        target: null
+        allowed_rooms: ["harbor_gate", "archive_hall"]
+        unlocks_matching_locked_exit: true
+        set_flags:
+          iron_grate_unlocked: true
+        message: "You turn the iron gate key in the heavy grate; the rusted bolt slides clear."
+        already_used_flag: "iron_grate_unlocked"
+        already_used_message: "The iron grate is already unlocked."
+
+  silver_locket:
+    id: "silver_locket"
+    name: "Silver Locket"
+    aliases: ["locket"]
+    description: "An engraved watchkeeper's locket polished bright inside its dry locker."
+    portable: true
+    consumable: false
+    value: 6
+    use_rules: []
+
+  prism_lens:
+    id: "prism_lens"
+    name: "Cut Prism Lens"
+    aliases: ["lens", "prism", "glass lens"]
+    description: "A heavy beveled beacon prism shaped to focus lantern light across storm waters."
+    portable: true
+    consumable: false
+    value: 5
+    use_rules:
+      - id: "fit_prism_lens"
+        target: null
+        allowed_rooms: ["beacon_crown"]
+        set_flags:
+          lens_fitted: true
+        message: "You seat the beveled prism lens cleanly into the bronze reflector cradle."
+        already_used_flag: "lens_fitted"
+        already_used_message: "The cut prism lens is already seated in the beacon cradle."
+
+  winding_crank:
+    id: "winding_crank"
+    name: "Clockwork Winding Crank"
+    aliases: ["crank", "winding crank", "gear crank"]
+    description: "A heavy T-handled bronze crank engineered for the tower's rotating gear train."
+    portable: true
+    consumable: false
+    value: 4
+    use_rules:
+      - id: "wind_gear_train"
+        target: null
+        allowed_rooms: ["gear_loft"]
+        set_flags:
+          mechanism_wound: true
+        message: "You engage the bronze crank and wind the tower counterweights until the gear train hums steadily."
+        already_used_flag: "mechanism_wound"
+        already_used_message: "The clockwork gear train is already fully wound."
+
+  brass_hatch_key:
+    id: "brass_hatch_key"
+    name: "Brass Hatch Key"
+    aliases: ["brass key", "hatch key"]
+    description: "A polished brass square-pin key stamped 'Storm Gallery'."
+    portable: true
+    consumable: false
+    value: 0
+    use_rules:
+      - id: "unlock_brass_hatch"
+        target: null
+        allowed_rooms: ["gear_loft", "lantern_gallery"]
+        unlocks_matching_locked_exit: true
+        set_flags:
+          brass_hatch_unlocked: true
+        message: "You turn the brass hatch key; the overhead gallery latch springs open."
+        already_used_flag: "brass_hatch_unlocked"
+        already_used_message: "The brass hatch is already unlocked."
+
+  oilskin_coat:
+    id: "oilskin_coat"
+    name: "Waxed Oilskin Coat"
+    aliases: ["coat", "oilskin", "cloak"]
+    description: "A yellow waxed-canvas storm coat that keeps freezing spray off your shoulders."
+    portable: true
+    consumable: false
+    value: 3
+    use_rules: []
+
+  herbal_draught:
+    id: "herbal_draught"
+    name: "Warm Herbal Draught"
+    aliases: ["draught", "tonic", "potion", "vial"]
+    description: "A spiced amber tonic that restores +4 health."
+    portable: true
+    consumable: true
+    value: 2
+    use_rules:
+      - id: "drink_draught"
+        target: null
+        health_delta: 4
+        consumes_item: true
+        message: "You drink the warm herbal draught and feel vigorous warmth return (+4 health)."
+
+  ember_flask:
+    id: "ember_flask"
+    name: "Beacon Ember Flask"
+    aliases: ["flask", "ember flask", "fuel", "lantern oil"]
+    description: "A sealed brass flask of high-burning lighthouse oil and flint igniter."
+    portable: true
+    consumable: true
+    value: 4
+    use_rules:
+      - id: "ignite_silent_beacon"
+        target: null
+        allowed_rooms: ["beacon_crown"]
+        required_flags:
+          mechanism_wound: true
+          lens_fitted: true
+        set_flags:
+          beacon_lit: true
+        consumes_item: true
+        message: "You pour the amber oil into the ignition basin and spark the wick. Driven by the wound clockwork, the prism casts a golden beam far over the reefs."
+
+npcs:
+  maren:
+    id: "maren"
+    name: "Maren the Harbor Chandler"
+    aliases: ["maren", "chandler", "shopkeeper", "merchant"]
+    room: "salt_market"
+    description: "A steady-eyed chandler with salt-dusted sleeves who keeps fixed posted prices."
+    greeting: "Maren looks up from her harbor ledger. 'Squall's closing fast. My prices are fixed by port charter.'"
+    topics:
+      tide:
+        aliases: ["steps", "surf", "cold", "coat", "boathouse"]
+        response: "Maren taps a waxed coat on the peg. 'Waves break straight across the south steps. Take an oilskin coat before heading down to the boathouse.'"
+        set_flags:
+          heard_tide_warning: true
+      beacon:
+        aliases: ["lighthouse", "tower", "lens", "crank", "ember", "light"]
+        response: "Maren glances upward. 'To relight the tower you'll need the clockwork wound in the gear loft, a cut prism lens seated up top, and a fresh ember flask.'"
+        set_flags:
+          heard_beacon_lore: true
+      keys:
+        aliases: ["gate", "grate", "hatch", "archive"]
+        response: "Maren nods toward the sea wall. 'The iron gate key went down to the boathouse during the last watch; the gallery hatch key never left the gear loft.'"
+        set_flags:
+          heard_key_clue: true
+    is_merchant: true
+    stock:
+      - item: "oilskin_coat"
+        price: 3
+      - item: "herbal_draught"
+        price: 2
+      - item: "ember_flask"
+        price: 4
+    buys_items: true
+    buy_prices: {}
+
+win_conditions:
+  - id: "silent_beacon_relit"
+    room: "beacon_crown"
+    required_flags:
+      mechanism_wound: true
+      lens_fitted: true
+      beacon_lit: true
+    required_items: []
+    description: "Unlock the tower, wind the clockwork gear train, fit the prism lens, and ignite the ember flask in The Beacon Crown."
+    victory_narration: >
+      Golden light sweeps rhythmically through the storm mist as the clockwork
+      turns the prism lens. Out past the breakwater, three fishing ketches flash
+      their deck lanterns in answer. The Silent Beacon shines once more.
+
+lose_conditions: []
+default_defeat_narration: >
+  Chilled and exhausted by the rising gale, you collapse beside the sea wall while
+  the beacon tower remains dark.

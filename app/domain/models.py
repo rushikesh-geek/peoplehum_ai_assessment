@@ -26,6 +26,7 @@ class WorldRules(_WorldBase):
     default_unlock_mode: Literal["on_use", "auto_with_key", "either"] = "either"
     consumes_key_on_unlock: bool = False
     default_sell_price_ratio: float = Field(default=0.5, ge=0.0, le=1.0)
+    sell_price_rounding: Literal["floor", "half_up"] = "floor"
 
 
 class InitialStateDef(_WorldBase):

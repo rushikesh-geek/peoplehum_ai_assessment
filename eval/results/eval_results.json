@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-30T13:02:37.796944+00:00",
+  "generated_at_utc": "2026-11-30T13:13:41.437575+00:00",
   "pipeline_mode": "mock",
   "model": "mock-deterministic",
   "official_evaluation": {
@@ -27,10 +27,10 @@
     "passed_cases": 31,
     "pass_rate": 1.0,
     "rule_violations": 0,
-    "p50_latency_ms": 1.55,
-    "p90_latency_ms": 2.29,
-    "first_ten_avg_latency_ms": 1.716,
-    "last_ten_avg_latency_ms": 1.693,
+    "p50_latency_ms": 1.2,
+    "p90_latency_ms": 1.94,
+    "first_ten_avg_latency_ms": 1.395,
+    "last_ten_avg_latency_ms": 1.21,
     "failures": []
   }
 }

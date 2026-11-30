@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_FLOOR, ROUND_HALF_UP
 from typing import Any
 
 from app.domain.actions import (
@@ -308,7 +309,11 @@ def execute_trade(
             )
         sell_price = npc.buy_prices[item_id]
     else:
-        sell_price = int(item_def.value * world.rules.default_sell_price_ratio)
+        raw_dec = Decimal(str(item_def.value)) * Decimal(str(world.rules.default_sell_price_ratio))
+        rounding_mode = (
+            ROUND_HALF_UP if world.rules.sell_price_rounding == "half_up" else ROUND_FLOOR
+        )
+        sell_price = int(raw_dec.quantize(Decimal("1"), rounding=rounding_mode))
         if sell_price <= 0:
             return (
                 ActionExecutionResult(
