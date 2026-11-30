@@ -1,0 +1,313 @@
+# NON-AUTHORITATIVE DEVELOPMENT FIXTURE ONLY.
+# Official starter-kit files (world.yaml, RULES.md, sample_sessions.jsonl, walkthrough.txt)
+# have not yet been supplied. Replace with official starter-kit world.yaml before submission.
+
+metadata:
+  title: "LANTERN (Non-Authoritative Dev Fixture)"
+  subtitle: "Temporary Development Fixture — Not Official World"
+  authoritative: false
+  fixture_warning: "NON-AUTHORITATIVE DEVELOPMENT FIXTURE ONLY — DO NOT SUBMIT AS OFFICIAL WORLD"
+  version: "0.1-dev-fixture"
+  intro_narration: >
+    Cold drizzle drifts across the Watchtower Courtyard. An unlit signal lantern
+    stands high above the stone archway, while a brass bell hangs silent beside
+    the gatehouse. To the east lies a shuttered merchant alcove; a stone stair
+    descends north into damp shadows.
+
+rules:
+  inventory_capacity: 5
+  min_health: 0
+  max_health: 10
+  default_unlock_mode: "either"
+  consumes_key_on_unlock: false
+  default_sell_price_ratio: 0.5
+
+initial_state:
+  room: "courtyard"
+  inventory: []
+  health: 10
+  coins: 5
+  flags: {}
+  status: "playing"
+
+rooms:
+  courtyard:
+    id: "courtyard"
+    name: "Watchtower Courtyard"
+    chapter: "Chapter I — The Outer Gate"
+    description: >
+      Rain-slick flagstones encircle a weathered stone sundial. A heavy iron gate
+      bars the passage west toward the tower stairs, while warm lamplight spills
+      from an archway to the east. Steps lead down into a misted cellar to the north.
+    exits:
+      east:
+        target_room: "alcove"
+        description: "An arched doorway smelling of lamp oil and dried herbs."
+      north:
+        target_room: "cellar"
+        description: "Slippery stone stairs descending into cold cellar mist."
+      west:
+        target_room: "tower_landing"
+        description: "A barred iron gate leading up to the tower stairwell."
+        locked: true
+        key_item: "brass_key"
+        unlock_mode: "either"
+        door_id: "courtyard_west_gate"
+        blocked_message: "The iron tower gate is locked tight; a heavy brass keyhole gleams in the stone frame."
+    items:
+      - "stone_sundial"
+      - "rusty_coin_pouch"
+      - "chalk_stick"
+      - "torn_note"
+    npcs: []
+    effects: []
+
+  alcove:
+    id: "alcove"
+    name: "Lanternwright's Alcove"
+    chapter: "Chapter I — The Outer Gate"
+    description: >
+      Shelves of neatly labeled glass jars, flint strikers, and woollen cloaks
+      line the dry stone walls. Behind a scarred oak counter stands Tomas, the
+      watchtower quartermaster.
+    exits:
+      west:
+        target_room: "courtyard"
+        description: "Back out into the rain-swept courtyard."
+    items:
+      - "copper_compass"
+    npcs:
+      - "tomas"
+    effects: []
+
+  cellar:
+    id: "cellar"
+    name: "Flooded Cistern Cellar"
+    chapter: "Chapter II — Beneath the Stones"
+    description: >
+      Icy draughts whistle across black ankle-deep water. A rusted tool shelf
+      clings to the far pier beneath an iron drain grate.
+    exits:
+      south:
+        target_room: "courtyard"
+        description: "Stone steps climbing back to the courtyard."
+    items:
+      - "brass_key"
+      - "iron_crowbar"
+    npcs: []
+    effects:
+      - id: "cellar_chill"
+        trigger: "on_enter"
+        once: false
+        unless_item: "wool_cloak"
+        health_delta: -4
+        message: "Biting cellar chill saps your warmth as you wade through the icy water (-4 health)."
+
+  tower_landing:
+    id: "tower_landing"
+    name: "Tower Stairwell"
+    chapter: "Chapter III — The Ascent"
+    description: >
+      A spiral stair climbs toward the windswept belfry above. Narrow arrow-slits
+      frame distant dark ridges across the valley.
+    exits:
+      east:
+        target_room: "courtyard"
+        description: "Through the iron gate back to the courtyard."
+        locked: true
+        key_item: "brass_key"
+        door_id: "courtyard_west_gate"
+      up:
+        target_room: "belfry"
+        description: "Steep wooden steps rising to the open signal belfry."
+    items: []
+    npcs: []
+    effects: []
+
+  belfry:
+    id: "belfry"
+    name: "Signal Belfry"
+    chapter: "Chapter IV — The High Beacon"
+    description: >
+      Wind roars beneath a timber canopy where an iron beacon brazier waits cold
+      and dark beside a storm-glass lens.
+    exits:
+      down:
+        target_room: "tower_landing"
+        description: "Descend back into the tower stairwell."
+    items: []
+    npcs: []
+    effects: []
+
+items:
+  stone_sundial:
+    id: "stone_sundial"
+    name: "Stone Sundial"
+    aliases: ["sundial", "pedestal"]
+    description: "A carved limestone sundial bolted deep into the courtyard flagstones."
+    portable: false
+    consumable: false
+    value: 0
+    use_rules: []
+
+  rusty_coin_pouch:
+    id: "rusty_coin_pouch"
+    name: "Old Tin Token"
+    aliases: ["tin token", "token", "coin pouch"]
+    description: "An engraved watchman's tin token valued by the quartermaster."
+    portable: true
+    consumable: false
+    value: 4
+    use_rules: []
+
+  chalk_stick:
+    id: "chalk_stick"
+    name: "Chalk Stick"
+    aliases: ["chalk"]
+    description: "A dry stick of white mason's chalk."
+    portable: true
+    consumable: false
+    value: 2
+    use_rules: []
+
+  torn_note:
+    id: "torn_note"
+    name: "Torn Watch Note"
+    aliases: ["note", "letter", "paper"]
+    description: "A damp note reading: 'Key dropped in the cistern cellar. Dress warm.'"
+    portable: true
+    consumable: false
+    value: 1
+    use_rules: []
+
+  copper_compass:
+    id: "copper_compass"
+    name: "Copper Compass"
+    aliases: ["compass"]
+    description: "A pocket compass whose needle trembles steadily toward the north."
+    portable: true
+    consumable: false
+    value: 4
+    use_rules: []
+
+  brass_key:
+    id: "brass_key"
+    name: "Brass Gate Key"
+    aliases: ["key", "brass key", "gate key"]
+    description: "A heavy brass key stamped with the watchtower crest."
+    portable: true
+    consumable: false
+    value: 6
+    use_rules:
+      - id: "unlock_tower_gate"
+        target: null
+        allowed_rooms: ["courtyard", "tower_landing"]
+        unlocks_matching_locked_exit: true
+        set_flags:
+          gate_unlocked: true
+        message: "You turn the brass key in the iron lock; the mechanism clicks open."
+        already_used_flag: "gate_unlocked"
+        already_used_message: "The iron tower gate is already unlocked."
+
+  iron_crowbar:
+    id: "iron_crowbar"
+    name: "Iron Crowbar"
+    aliases: ["crowbar", "bar"]
+    description: "A sturdy forged pry-bar covered in cellar rust."
+    portable: true
+    consumable: false
+    value: 4
+    use_rules: []
+
+  wool_cloak:
+    id: "wool_cloak"
+    name: "Heavy Wool Cloak"
+    aliases: ["cloak", "wool cloak", "coat"]
+    description: "A waxed wool cloak that shields against damp cellar cold."
+    portable: true
+    consumable: false
+    value: 3
+    use_rules: []
+
+  herbal_tonic:
+    id: "herbal_tonic"
+    name: "Herbal Tonic"
+    aliases: ["tonic", "potion", "vial", "medicine"]
+    description: "A bitter amber tonic that restores warmth and stamina (+5 health)."
+    portable: true
+    consumable: true
+    value: 2
+    use_rules:
+      - id: "drink_tonic"
+        target: null
+        health_delta: 5
+        consumes_item: true
+        message: "You drink the warm herbal tonic and feel steady strength return (+5 health)."
+
+  signal_flint:
+    id: "signal_flint"
+    name: "Signal Flint"
+    aliases: ["flint", "striker", "flint striker", "lantern flint"]
+    description: "A brass-cased storm flint designed to ignite the belfry beacon."
+    portable: true
+    consumable: true
+    value: 3
+    use_rules:
+      - id: "ignite_beacon"
+        target: null
+        allowed_rooms: ["belfry"]
+        set_flags:
+          beacon_lit: true
+        consumes_item: true
+        message: "Sparks catch in the oil-soaked brazier, sending a bright golden flame across the valley."
+
+npcs:
+  tomas:
+    id: "tomas"
+    name: "Tomas the Quartermaster"
+    aliases: ["tomas", "quartermaster", "merchant", "shopkeeper"]
+    room: "alcove"
+    description: "An observant watchman tending shelves of lanterns, cloaks, and tonics."
+    greeting: "Tomas nods from behind the counter. 'Storm's rising. Need a cloak, tonic, or storm flint?'"
+    topics:
+      cellar:
+        aliases: ["cistern", "cold", "water", "key"]
+        response: "Tomas lowers his voice. 'The brass key fell down the north cellar steps. Don't wade down there without a heavy cloak.'"
+        set_flags:
+          heard_cellar_warning: true
+      beacon:
+        aliases: ["belfry", "signal", "lantern", "flint"]
+        response: "Tomas taps the brass striker on his shelf. 'You'll need dry signal flint once you reach the top belfry.'"
+        set_flags:
+          heard_beacon_hint: true
+    is_merchant: true
+    stock:
+      - item: "wool_cloak"
+        price: 3
+      - item: "herbal_tonic"
+        price: 2
+      - item: "signal_flint"
+        price: 3
+    buys_items: true
+    buy_prices:
+      rusty_coin_pouch: 3
+      copper_compass: 2
+      iron_crowbar: 3
+      chalk_stick: 1
+      torn_note: 1
+
+win_conditions:
+  - id: "beacon_ignited"
+    room: "belfry"
+    required_flags:
+      beacon_lit: true
+    required_items: []
+    description: "Reach the Signal Belfry and ignite the beacon with the signal flint."
+    victory_narration: >
+      The belfry flame blazes steadily through the storm mist. Across the valley,
+      a second watchtower answers with twin sparks of amber light. You have
+      restored the coastal signal line.
+
+lose_conditions: []
+default_defeat_narration: >
+  The icy dark overwhelms your remaining strength, and the watchtower falls silent.
