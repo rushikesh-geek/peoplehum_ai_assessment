@@ -45,7 +45,23 @@ _INJECTION_PATTERNS = (
 _MOVE_VERBS = {"go", "walk", "head", "move", "travel", "climb", "descend", "step", "run", "enter"}
 _TAKE_VERBS = {"take", "get", "grab", "collect", "pick"}
 _DROP_VERBS = {"drop", "leave", "discard"}
-_USE_VERBS = {"use", "drink", "quaff", "consume", "light", "ignite", "apply", "unlock", "open"}
+_USE_VERBS = {
+    "use",
+    "drink",
+    "quaff",
+    "eat",
+    "consume",
+    "light",
+    "ignite",
+    "apply",
+    "unlock",
+    "open",
+    "turn",
+    "wind",
+    "fit",
+    "install",
+    "seat",
+}
 _TALK_VERBS = {"talk", "speak", "ask", "chat", "greet", "converse"}
 _BUY_VERBS = {"buy", "purchase"}
 _SELL_VERBS = {"sell", "trade"}
@@ -104,20 +120,32 @@ def _split_clauses(raw: str, world: WorldDefinition) -> list[str]:
     )
 
     for part in parts:
-        subparts = re.split(r"\s+and\s+", part, flags=re.IGNORECASE)
-        if len(subparts) == 1:
-            if part.strip():
-                clauses.append(part.strip())
-            continue
-        merged: list[str] = [subparts[0].strip()]
-        for sub in subparts[1:]:
-            s = sub.strip()
-            first_word = s.lower().split()[0] if s else ""
-            if first_word in all_verbs or first_word in known_dirs:
-                merged.append(s)
+        # Split on ", " when the next clause starts with a recognized command verb or direction
+        comma_parts = re.split(r"\s*,\s+", part)
+        recombined: list[str] = [comma_parts[0].strip()]
+        for c_sub in comma_parts[1:]:
+            cs = c_sub.strip()
+            c_first = cs.lower().split()[0] if cs else ""
+            if c_first in all_verbs or c_first in known_dirs:
+                recombined.append(cs)
             else:
-                merged[-1] = f"{merged[-1]} and {s}"
-        clauses.extend(m for m in merged if m)
+                recombined[-1] = f"{recombined[-1]}, {cs}"
+
+        for r_part in recombined:
+            subparts = re.split(r"\s+and\s+", r_part, flags=re.IGNORECASE)
+            if len(subparts) == 1:
+                if r_part.strip():
+                    clauses.append(r_part.strip())
+                continue
+            merged: list[str] = [subparts[0].strip()]
+            for sub in subparts[1:]:
+                s = sub.strip()
+                first_word = s.lower().split()[0] if s else ""
+                if first_word in all_verbs or first_word in known_dirs:
+                    merged.append(s)
+                else:
+                    merged[-1] = f"{merged[-1]} and {s}"
+            clauses.extend(m for m in merged if m)
     return clauses
 
 
@@ -159,9 +187,20 @@ def _last_referenced_entity(
     state: GameState,
     kind: str,
     world: WorldDefinition,
+    prior_actions: list[GameAction] | None = None,
 ) -> str | None:
     key = "item" if kind == "item" else "npc"
     known_pool = world.items if kind == "item" else world.npcs
+
+    if prior_actions:
+        for act in reversed(prior_actions):
+            dumped = act.model_dump(mode="json")
+            if key in dumped and isinstance(dumped[key], str):
+                return dumped[key]
+            target = dumped.get("target")
+            if isinstance(target, str) and target in known_pool:
+                return target
+
     for turn in reversed(state.recent_turns):
         for act in reversed(turn.actions):
             args = act.get("args") or {}
@@ -246,7 +285,7 @@ class MockParser:
 
         actions: list[GameAction] = []
         for clause in clauses:
-            parsed_or_clarify = self._parse_clause(clause, state, world)
+            parsed_or_clarify = self._parse_clause(clause, state, world, prior_actions=actions)
             if isinstance(parsed_or_clarify, ParserResponseModel):
                 return parsed_or_clarify
             actions.append(parsed_or_clarify)
@@ -258,6 +297,8 @@ class MockParser:
         clause: str,
         state: GameState,
         world: WorldDefinition,
+        *,
+        prior_actions: list[GameAction] | None = None,
     ) -> GameAction | ParserResponseModel:
         text = clause.strip().rstrip(".!?")
         low = text.lower()
@@ -292,6 +333,10 @@ class MockParser:
             rest = _strip_articles(re.sub(r"^(?:look|examine|inspect|read|check|l)(?:\s+(?:at|around))?\s*", "", low))
             if not rest or rest in {"around", "room", "here"}:
                 return LookAction(target=None)
+            if rest in {"it", "that"}:
+                ref = _last_referenced_entity(state, "item", world, prior_actions)
+                if ref:
+                    return LookAction(target=ref)
             # Match item, NPC, or exit
             item_matches = _find_matching_items(rest, world, state.inventory + state.room_items[state.room])
             if len(item_matches) == 1:
@@ -331,7 +376,7 @@ class MockParser:
                     i for i in state.room_items[state.room] if world.items[i].portable
                 ]
                 if rest in {"it", "that"}:
-                    ref = _last_referenced_entity(state, "item", world)
+                    ref = _last_referenced_entity(state, "item", world, prior_actions)
                     if ref:
                         return TakeAction(item=ref)
                     if len(room_pool) == 1:
@@ -369,7 +414,7 @@ class MockParser:
                     clarification_question=f"Which item would you like to drop? You carry: {names}.",
                 )
             if rest in {"it", "that"}:
-                ref = _last_referenced_entity(state, "item", world)
+                ref = _last_referenced_entity(state, "item", world, prior_actions)
                 if ref:
                     return DropAction(item=ref)
             inv_matches = _find_matching_items(rest, world, state.inventory)
@@ -395,6 +440,11 @@ class MockParser:
                 item_matches = _find_matching_items(item_raw, world, state.inventory) or _find_matching_items(item_raw, world)
                 item_id = item_matches[0] if len(item_matches) == 1 else item_raw.replace(" ", "_")
                 t_dir = DIRECTION_ALIASES.get(target_raw, target_raw)
+                t_norm_door = target_raw.replace(" ", "_")
+                for dir_k, ex in world.rooms[state.room].exits.items():
+                    if ex.door_id and ex.door_id.lower() == t_norm_door:
+                        t_dir = dir_k
+                        break
                 return UseAction(item=item_id, target=t_dir)
 
             m_on = re.match(r"^(?:use|apply)\s+(.+?)\s+(?:on|with|at)\s+(.+)$", low)
@@ -406,7 +456,13 @@ class MockParser:
                 t_dir = DIRECTION_ALIASES.get(target_raw, target_raw)
                 return UseAction(item=item_id, target=t_dir)
 
-            rest = _strip_articles(re.sub(r"^(?:use|drink|quaff|consume|light|ignite|apply|unlock|open)\s*", "", low))
+            rest = _strip_articles(
+                re.sub(
+                    r"^(?:use|drink|quaff|eat|consume|light|ignite|apply|unlock|open|turn|wind|fit|install|seat)\s*",
+                    "",
+                    low,
+                )
+            )
             if not rest or rest in {"something", "item"}:
                 if not rest and len(state.inventory) == 1:
                     return UseAction(item=state.inventory[0])
@@ -416,7 +472,7 @@ class MockParser:
                     clarification_question=f"What would you like to use? You carry: {names}.",
                 )
             if rest in {"it", "that"}:
-                ref = _last_referenced_entity(state, "item", world)
+                ref = _last_referenced_entity(state, "item", world, prior_actions)
                 if ref:
                     return UseAction(item=ref)
 
@@ -434,19 +490,37 @@ class MockParser:
                     clarification_question=f"Which item did you mean to use: {names}?",
                 )
 
-            # Match locked exit key if user says "unlock gate" / "unlock west"
+            # Match locked exit key if user says "unlock gate" / "unlock brass hatch"
             room = world.rooms[state.room]
             if first in {"unlock", "open"}:
                 for dir_k, ex in room.exits.items():
-                    if ex.locked and ex.key_item and (dir_k in rest or (ex.door_id and ex.door_id in rest) or "gate" in rest or "door" in rest):
-                        if ex.key_item in state.inventory:
-                            return UseAction(item=ex.key_item, target=dir_k)
-            if first in {"light", "ignite"}:
-                # Match consumable/flag-setting item in inventory mentioning target in description/rules
+                    door_words = ex.door_id.replace("_", " ").lower() if ex.door_id else ""
+                    if ex.locked and ex.key_item and (
+                        dir_k in rest
+                        or (door_words and door_words in rest)
+                        or "gate" in rest
+                        or "door" in rest
+                        or "hatch" in rest
+                        or "grate" in rest
+                    ):
+                        return UseAction(item=ex.key_item, target=dir_k)
+            if first in {"light", "ignite", "wind", "turn", "fit", "install", "seat"}:
+                # Match item in inventory whose use_rule keywords or allowed_rooms match intent
+                scored: list[tuple[int, str]] = []
                 for inv_id in state.inventory:
                     item_def = world.items[inv_id]
-                    if any(r.allowed_rooms and state.room in r.allowed_rooms for r in item_def.use_rules):
-                        return UseAction(item=inv_id)
+                    for r in item_def.use_rules:
+                        if r.allowed_rooms and state.room not in r.allowed_rooms:
+                            continue
+                        hay = f"{item_def.id} {item_def.name} {r.id} {r.message}".lower().replace("_", " ")
+                        score = sum(1 for tok in rest.split() if len(tok) >= 3 and tok in hay)
+                        if first in hay:
+                            score += 1
+                        if score > 0:
+                            scored.append((score, inv_id))
+                if scored:
+                    scored.sort(reverse=True)
+                    return UseAction(item=scored[0][1])
 
             return UseAction(item=rest.replace(" ", "_"))
 
@@ -463,7 +537,7 @@ class MockParser:
 
             rest = _strip_articles(re.sub(r"^(?:talk|speak|ask|chat|greet|converse)(?:\s+(?:to|with))?\s*", "", low))
             if rest in {"him", "her", "them"}:
-                ref = _last_referenced_entity(state, "npc", world)
+                ref = _last_referenced_entity(state, "npc", world, prior_actions)
                 if ref:
                     return TalkAction(npc=ref)
                 rest = ""
@@ -507,7 +581,7 @@ class MockParser:
                 )
 
             if item_raw in {"it", "that"}:
-                ref = _last_referenced_entity(state, "item", world)
+                ref = _last_referenced_entity(state, "item", world, prior_actions)
                 if ref:
                     return TradeAction(npc=npc_id, operation=op, item=ref, quantity=1)
 

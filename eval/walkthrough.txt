@@ -1,0 +1,33 @@
+# LANTERN — THE SILENT BEACON: Candidate-Authored Winning Walkthrough
+# Replayed line by line from fresh POST /api/new state over HTTP POST /api/turn.
+
+look around
+take tarnished compass
+go east
+talk to maren about tide
+sell tarnished compass
+buy oilskin coat
+go west
+go south
+go east
+take iron gate key
+take silver locket
+go west
+go north
+go east
+sell silver locket
+buy ember flask
+go west
+use iron gate key
+go north
+take prism lens
+take winding crank
+go up
+use winding crank
+drop iron gate key
+take brass hatch key
+use brass hatch key
+go up
+go up
+use prism lens
+use ember flask

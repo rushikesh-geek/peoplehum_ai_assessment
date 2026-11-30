@@ -1,93 +1,37 @@
-"""Unit tests verifying truthful reporting in eval/run_eval.py."""
+"""Unit tests verifying HTTP evaluation runner and truthful 3-section output."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-from eval.run_eval import run_evaluation
+from eval.run_eval import _critical_gates_passed, run_evaluation
 
 
-def test_eval_reports_missing_official_kit_truthfully(tmp_path: Path, fixtures_dir: Path) -> None:
-    (tmp_path / "eval").mkdir(parents=True)
-    (tmp_path / "eval" / "edge_cases.jsonl").write_text(
-        (Path(__file__).resolve().parent.parent.parent / "eval" / "edge_cases.jsonl").read_text(encoding="utf-8"),
-        encoding="utf-8",
-    )
-    (tmp_path / "tests" / "fixtures").mkdir(parents=True)
-    (tmp_path / "tests" / "fixtures" / "dev_non_authoritative_world.yaml").write_text(
-        (fixtures_dir / "dev_non_authoritative_world.yaml").read_text(encoding="utf-8"),
-        encoding="utf-8",
-    )
-
-    out_path = tmp_path / "eval" / "results" / "eval_results.json"
-    report = run_evaluation(root=tmp_path, output_path=out_path)
+def test_http_eval_runner_passes_candidate_and_adversarial_suites(
+    project_root: Path, tmp_path: Path
+) -> None:
+    out_path = tmp_path / "eval_results.json"
+    report = run_evaluation(root=project_root, output_path=out_path)
 
     assert out_path.exists()
-    off = report["official_evaluation"]
-    assert off["status"] == "missing_official_starter_kit"
+    assert _critical_gates_passed(report) is True
+
+    cand = report["candidate_authored_evaluation"]
+    assert cand["status"] == "completed"
+    assert cand["sessions_count"] == 5
+    assert cand["sample_turns_evaluated"] == 61
+    assert cand["action_accuracy"] == 1.0
+    assert cand["state_match_rate"] == 1.0
+    assert cand["rule_violations"] == 0
+    assert cand["walkthrough_success"] is True
+
+    adv = report["adversarial_evaluation"]
+    assert adv["status"] == "completed"
+    assert adv["rule_violations"] == 0
+    assert adv["passed_cases"] == adv["total_cases"]
+    assert adv["total_cases"] >= 50
+
+    off = report["official_starter_kit_evaluation"]
+    assert off["status"] == "unavailable_not_supplied"
     assert off["action_accuracy"] is None
     assert off["walkthrough_success"] is None
-
-    adv = report["adversarial_dev_fixture_suite"]
-    assert adv["status"] == "completed"
-    assert adv["total_cases"] == 31
-    assert adv["passed_cases"] == 31
-    assert adv["rule_violations"] == 0
-
-
-def test_eval_replays_official_format_files_when_present(tmp_path: Path, fixtures_dir: Path) -> None:
-    # Simulate official files in an isolated temp root to test replay logic
-    world_data = (fixtures_dir / "dev_non_authoritative_world.yaml").read_text(encoding="utf-8")
-    world_data = world_data.replace("authoritative: false", "authoritative: true")
-    (tmp_path / "world.yaml").write_text(world_data, encoding="utf-8")
-
-    (tmp_path / "eval").mkdir(parents=True)
-    sample_sessions = [
-        {
-            "session_id": "s_eval",
-            "turns": [
-                {
-                    "input": "go east",
-                    "expected_actions": [{"type": "move", "valid": True}],
-                    "expected_state": {"room": "alcove"},
-                }
-            ],
-        }
-    ]
-    (tmp_path / "eval" / "sample_sessions.jsonl").write_text(
-        "\n".join(json.dumps(x) for x in sample_sessions),
-        encoding="utf-8",
-    )
-    (tmp_path / "eval" / "walkthrough.txt").write_text(
-        "\n".join(
-            [
-                "go east",
-                "buy wool cloak",
-                "go west",
-                "go north",
-                "take brass key",
-                "go south",
-                "go east",
-                "drop wool cloak",
-                "take copper compass",
-                "sell copper compass",
-                "buy signal flint",
-                "go west",
-                "use brass key",
-                "go west",
-                "go up",
-                "use signal flint",
-            ]
-        ),
-        encoding="utf-8",
-    )
-
-    out_path = tmp_path / "eval" / "results" / "eval_results.json"
-    report = run_evaluation(root=tmp_path, output_path=out_path)
-    off = report["official_evaluation"]
-    assert off["status"] == "completed"
-    assert off["action_accuracy"] == 1.0
-    assert off["state_match_rate"] == 1.0
-    assert off["walkthrough_success"] is True
-    assert off["rule_violations"] == 0

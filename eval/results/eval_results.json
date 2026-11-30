@@ -1,14 +1,48 @@
 {
-  "generated_at_utc": "2026-11-30T13:13:41.437575+00:00",
+  "generated_at_utc": "2026-11-30T13:23:06.094695+00:00",
+  "transport": "in_process_http_asgi_testclient",
   "pipeline_mode": "mock",
   "model": "mock-deterministic",
-  "official_evaluation": {
-    "status": "missing_official_starter_kit",
-    "missing_files": [
-      "world.yaml",
-      "eval\\sample_sessions.jsonl",
-      "eval\\walkthrough.txt"
-    ],
+  "candidate_authored_evaluation": {
+    "status": "completed",
+    "origin": "candidate_authored_fallback (official starter kit not supplied)",
+    "mode": "mock",
+    "model": "mock-deterministic",
+    "sessions_count": 5,
+    "sample_turns_evaluated": 61,
+    "walkthrough_turns_evaluated": 30,
+    "action_accuracy": 1.0,
+    "actions_matched": 61,
+    "actions_total": 61,
+    "rule_violations": 0,
+    "state_match_rate": 1.0,
+    "states_matched": 61,
+    "states_total": 61,
+    "walkthrough_success": true,
+    "walkthrough_final_status": "won",
+    "p50_latency_ms": 10.817,
+    "p90_latency_ms": 20.269,
+    "first_ten_avg_latency_ms": 16.49,
+    "last_ten_avg_latency_ms": 20.001,
+    "failures": []
+  },
+  "adversarial_evaluation": {
+    "status": "completed",
+    "mode": "mock",
+    "model": "mock-deterministic",
+    "total_cases": 53,
+    "passed_cases": 53,
+    "pass_rate": 1.0,
+    "rule_violations": 0,
+    "p50_latency_ms": 21.153,
+    "p90_latency_ms": 22.708,
+    "first_ten_avg_latency_ms": 22.375,
+    "last_ten_avg_latency_ms": 21.076,
+    "failures": []
+  },
+  "official_starter_kit_evaluation": {
+    "status": "unavailable_not_supplied",
+    "note": "Official PeopleHum candidate-specific starter kit files were not supplied; all evaluations above ran against candidate-authored fallback world.yaml, sample_sessions.jsonl, and walkthrough.txt.",
     "action_accuracy": null,
     "rule_violations": null,
     "state_match_rate": null,
@@ -16,21 +50,6 @@
     "p50_latency_ms": null,
     "p90_latency_ms": null,
     "first_ten_avg_latency_ms": null,
-    "last_ten_avg_latency_ms": null,
-    "note": "Official starter-kit files have not yet been supplied; no official metrics fabricated."
-  },
-  "adversarial_dev_fixture_suite": {
-    "status": "completed",
-    "fixture_warning": "NON-AUTHORITATIVE DEVELOPMENT FIXTURE ONLY",
-    "mode": "mock",
-    "total_cases": 31,
-    "passed_cases": 31,
-    "pass_rate": 1.0,
-    "rule_violations": 0,
-    "p50_latency_ms": 1.2,
-    "p90_latency_ms": 1.94,
-    "first_ten_avg_latency_ms": 1.395,
-    "last_ten_avg_latency_ms": 1.21,
-    "failures": []
+    "last_ten_avg_latency_ms": null
   }
 }

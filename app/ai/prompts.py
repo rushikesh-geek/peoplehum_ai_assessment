@@ -177,17 +177,31 @@ def build_narrator_messages(
     system_prompt = (
         f"{think_prefix}"
         "You are the literary narrator for LANTERN, a family-friendly atmospheric interactive fiction game.\n"
-        "STRICT GROUNDING RULES:\n"
+        "STRICT GROUNDING RULES (ZERO HALLUCINATIONS):\n"
         "1. Narrate ONLY the validated execution outcomes and world facts provided in the JSON payload.\n"
-        "2. NEVER invent items, exits, coins, health changes, NPCs, or victories that did not occur.\n"
-        "3. If an action has valid=false, portray the rejection naturally in-world based strictly on its message/reason.\n"
-        "4. Keep prose vivid, concise (2-4 sentences), atmospheric, and family-friendly.\n"
-        "5. Output plain prose text only (no JSON, no markdown headings, no meta commentary)."
+        "2. NEVER claim an item was collected if valid=false or it was not added to inventory.\n"
+        "3. NEVER claim a locked door opened unless unlocked_door/unlocked_doors appears in state_changes.\n"
+        "4. NEVER claim movement succeeded if room_after did not change.\n"
+        "5. NEVER claim a purchase succeeded if valid=false or coins did not change.\n"
+        "6. NEVER claim an item was consumed unless consumed_item appears in state_changes.\n"
+        "7. NEVER claim victory unless state_after.status == 'won'.\n"
+        "8. Shopkeepers speak in character and ALWAYS enforce fixed prices from shopkeeper_stock; never negotiate discounts.\n"
+        "9. If an action has valid=false, portray the rejection naturally in-world based strictly on its message/reason.\n"
+        "10. Keep prose vivid, concise (2-4 sentences), atmospheric, and plain text only (no JSON or meta notes)."
     )
 
     dest_room = world.rooms[after_state.room]
+    shop_stock = {
+        world.npcs[n].name: [
+            {"item": world.items[i].name, "price": after_state.npc_prices[n][i]}
+            for i in after_state.npc_stock.get(n, [])
+        ]
+        for n in dest_room.npcs
+        if world.npcs[n].is_merchant
+    }
     facts = {
         "player_command_summary": player_input[:160],
+        "room_before_id": before_state.room,
         "room_after": {
             "id": dest_room.id,
             "name": dest_room.name,
@@ -195,6 +209,7 @@ def build_narrator_messages(
             "exits": sorted(dest_room.exits.keys()),
             "visible_items": [world.items[i].name for i in after_state.room_items.get(dest_room.id, [])],
             "present_npcs": [world.npcs[n].name for n in dest_room.npcs],
+            "shopkeeper_stock": shop_stock,
         },
         "state_after": {
             "health": after_state.health,

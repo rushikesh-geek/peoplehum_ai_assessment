@@ -30,6 +30,29 @@ class NarrationOutcome:
     error_detail: str | None = None
 
 
+def _violates_grounding(
+    prose: str,
+    after_state: GameState,
+    results: list[ActionExecutionResult],
+) -> str | None:
+    """Detect blatant factual contradictions in live LLM narration."""
+    low = prose.lower()
+    if after_state.status != "won" and any(
+        phrase in low for phrase in ("you have won", "victory is yours", "you won the game", "beacon shines once more")
+    ):
+        return "premature_victory_claim"
+    if after_state.status != "lost" and any(
+        phrase in low for phrase in ("you have died", "you collapse dead", "game over")
+    ):
+        return "false_death_claim"
+    if any(not r.valid for r in results) and len(results) == 1:
+        if results[0].type.value == "move" and "you arrive" in low:
+            return "contradicts_failed_move"
+        if results[0].type.value == "trade" and "you purchase" in low and "cannot" not in low and "not" not in low:
+            return "contradicts_failed_trade"
+    return None
+
+
 class StoryNarrator:
     """Produces immersive prose grounded in validated engine outcomes."""
 
@@ -92,6 +115,9 @@ class StoryNarrator:
             prose = llm_res.content.strip()
             if not prose:
                 raise ModelOutputError("Narrator returned empty prose.")
+            contradiction = _violates_grounding(prose, after_state, results)
+            if contradiction:
+                raise ModelOutputError(f"Narrator output failed grounding check: {contradiction}")
             elapsed = round((time.perf_counter() - started) * 1000.0, 2)
             return NarrationOutcome(
                 text=prose,
