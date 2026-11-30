@@ -2,8 +2,9 @@
 
 ## 1. Baseline Reproduction (Observed)
 - **Git status & history:** Clean working tree on `main` across 7 commits (`fbca7c8` through `0eac4cb`).
-- **Automated tests (`python -m pytest`):** `48 passed in 4.40s` (unit, persistence, HTTP contract, security).
-- **Development evaluation (`python -m eval.run_eval`):** `31/31` passed against `tests/fixtures/dev_non_authoritative_world.yaml` (`MOCK_LLM=1`), `0` rule violations, `P50 = 1.2 ms`, `P90 = 1.94 ms`. Official evaluation reported `missing_official_starter_kit`.
+- **Latest Post-Hardening Verification Snapshot (Final Release):**
+  - **Ollama & `qwen3:4b`:** Installed Ollama `0.12.3` at `D:\Ollama\ollama.exe` and pulled `qwen3:4b` (`Q4_K_M`, `2,497,293,931` bytes) into `D:\Ollama\Models`. Targeted live `MOCK_LLM=0` Stage 1 probes completed `10/12` edge cases (`10.25s–21.07s` warm under `30s` timeout; post-hardening verification also confirmed clarification with `actions=[]` on ambiguous target, contradiction, and bare `"go"`), while cold page-in and Stage 2 narration exceeded `30s` on `7.43 GiB` CPU-only hardware (cleanly exercising deterministic fallback; full live `eval/run_qwen_eval.py` suite incomplete).
+  - **Regression & Baseline:** `python -m pytest -v` passed **`62/62` tests in `10.66s`**; `python -m eval.run_eval` (`MOCK_LLM=1`) passed `61/61` candidate-authored turns (`100%` accuracy, `100%` state match, `0` rule violations, walkthrough won), `53/53` adversarial HTTP cases, and real headless Chrome (`1280x860`) confirmed live UI gameplay, save/load, Developer Console traces, XSS neutralization, victory banner, `0` overflow, and `0` severe console errors.
 - **Environment capabilities checked:**
   - `Python 3.13.5`, `FastAPI 0.135.2`, `Pydantic 2.12.5`, `SQLAlchemy 2.0.43`, `httpx 0.25.2`, `pytest 9.0.2`.
   - Browsers installed: Chrome (`chrome.exe`) and Edge (`msedge.exe`). `playwright` Python package is not installed.

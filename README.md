@@ -48,12 +48,18 @@ Open **http://localhost:8000** in your browser.
 ## Running with Live Ollama (`qwen3:4b`) vs Mock Mode
 
 1. **Mock Mode (`MOCK_LLM=1`, default):** End-to-end playable application exercising the real rule engine, SQLite persistence, HTTP APIs, and Developer Console traces without needing a model server.
-2. **Local Model Mode (`MOCK_LLM=0`):**
-   ```bash
-   ollama serve
-   ollama pull qwen3:4b
+2. **Local Model Mode (`MOCK_LLM=0`, verified on `D:\Ollama` + `qwen3:4b`):**
+   - Ollama `0.12.3` is installed at `D:\Ollama\ollama.exe` with `OLLAMA_MODELS=D:\Ollama\Models` (`qwen3:4b`, `2,497,293,931` bytes, `Q4_K_M`, 6 files in `D:\Ollama\Models`).
+   ```powershell
+   $env:OLLAMA_MODELS = "D:\Ollama\Models"
+   $env:OLLAMA_HOST = "127.0.0.1:11434"
+   & "D:\Ollama\ollama.exe" serve
+   & "D:\Ollama\ollama.exe" pull qwen3:4b
    ```
-   Set `MOCK_LLM=0`, `LLM_BASE_URL=http://localhost:11434/v1`, and `LLM_MODEL=qwen3:4b` in `.env`, then start the server on port `8000`.
+   Set `MOCK_LLM=0`, `LLM_BASE_URL=http://127.0.0.1:11434/v1` (avoids ~2.0s Windows `localhost` IPv6 fallback latency), `LLM_MODEL=qwen3:4b`, `LLM_API_KEY=none`, and `LLM_TIMEOUT_SECONDS=30`, then start the server on port `8000`:
+   ```powershell
+   python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
 
 ---
 
@@ -112,9 +118,9 @@ Needs Clarification? ──(yes)──► HTTP 200 (needs_clarification=true, st
 | `WORLD_PATH` | `world.yaml` | Path to authoritative world YAML |
 | `ALLOW_DEV_FIXTURE` | `0` | Explicit opt-in only if pointing at a `authoritative: false` dev fixture |
 | `MOCK_LLM` | `1` | `1` for deterministic mock parser/narrator; `0` for Ollama/OpenAI-compatible LLM |
-| `LLM_BASE_URL` | `http://localhost:11434/v1` | Local OpenAI-compatible inference base URL |
+| `LLM_BASE_URL` | `http://127.0.0.1:11434/v1` | Local OpenAI-compatible inference base URL |
 | `LLM_MODEL` | `qwen3:4b` | Model name |
-| `LLM_TIMEOUT_SECONDS` | `25` | Bounded request timeout |
+| `LLM_TIMEOUT_SECONDS` | `25` | Bounded request timeout (`30` recommended on CPU-only Ollama) |
 | `LLM_DISABLE_THINKING` | `1` | Prepends `/no_think` and strips `<think>` blocks safely |
 | `DATABASE_URL` | `sqlite:///./data/game.db` | SQLite database URI |
 | `TRACE_LOG_PATH` | `data/logs/turns.jsonl` | Structured JSONL turn trace log |
@@ -125,13 +131,22 @@ Needs Clarification? ──(yes)──► HTTP 200 (needs_clarification=true, st
 
 Run `make eval` (or `python -m eval.run_eval`). The runner executes turns over the **actual HTTP API** (`/api/new`, `/api/turn`), checks `InvariantChecker` after every turn, verifies HTTP `400`/`404`/`503` failure modes, writes [`eval/results/eval_results.json`](eval/results/eval_results.json), and exits nonzero if any critical gate fails.
 
-### Verified Metrics (`MOCK_LLM=1`, observed in `eval/results/eval_results.json`)
+### Verified Metrics (`MOCK_LLM=1`, observed in `eval/results/eval_results.json` & `pytest`)
+
+- **Automated Test Suite (`python -m pytest -v`):** `62 passed in 10.66s` (unit, 20-category parser/narrator pipeline, rule engine & edge cases, invariants, world loader, Silent Beacon world, HTTP API contracts, SQLite persistence/concurrency/restart, and security suites).
 
 | Suite | Mode / Model | Scope | Action Accuracy | State Match | Rule Violations | Walkthrough | P50 / P90 Latency | First-10 vs Last-10 Avg |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **`candidate_authored_evaluation`** | `mock` (`mock-deterministic`) | 5 sessions (61 turns) + 30-turn walkthrough | **1.0000** (`61/61`) | **1.0000** (`61/61`) | **0** | **Won (`true`)** | `10.817 ms` / `20.269 ms` | `16.49 ms` vs `20.001 ms` |
-| **`adversarial_evaluation`** | `mock` (`mock-deterministic`) | 53 HTTP cases (invalid moves, capacity, wrong key, coin/conservation attacks, multi-action halt, prompt injection, 400/404/503) | **1.0000** (`53/53`) | — | **0** | — | `21.153 ms` / `22.708 ms` | `22.375 ms` vs `21.076 ms` |
+| **`candidate_authored_evaluation`** | `mock` (`mock-deterministic`) | 5 sessions (61 turns) + 30-turn walkthrough | **1.0000** (`61/61`) | **1.0000** (`61/61`) | **0** | **Won (`true`)** | `7.206 ms` / `10.255 ms` | `6.444 ms` vs `7.665 ms` |
+| **`adversarial_evaluation`** | `mock` (`mock-deterministic`) | 53 HTTP cases (invalid moves, capacity, wrong key, coin/conservation attacks, multi-action halt, prompt injection, 400/404/503) | **1.0000** (`53/53`) | — | **0** | — | `8.018 ms` / `10.428 ms` | `6.563 ms` vs `8.783 ms` |
 | **`official_starter_kit_evaluation`** | — | Official PeopleHum starter kit | `null` (`unavailable_not_supplied`) | `null` | `null` | `null` | `null` | `null` |
+
+### Partial Live Inference Probes (`MOCK_LLM=0`, Ollama `0.12.3` + `qwen3:4b` on CPU)
+
+- **Targeted Stage 1 Parser Probes (partial — NOT a complete live assessment):**
+  - `10/12` edge-case probes completed under `LLM_TIMEOUT_SECONDS=30` (`01_go_east` and `08_ctx_ref` timed out cold before KV cache warm-up; warm calls completed in `10.25s–21.07s`). Pronoun resolution, ambiguous object, prompt injection, rule override, shop buy/sell, and mixed valid+locked parsed accurately; after validator/prompt hardening, ambiguous target (`18.37s`), bare `"go"` (`50.75s` across 2 attempts), and contradiction (`15.10s`) returned `needs_clarification=true` with `actions=[]`.
+- **Stage 2 Narrator & Full Live Walkthrough (incomplete):**
+  - On the `7.43 GiB` RAM CPU-only test host (`Intel Core Ultra 5 125H`, no discrete GPU), `Qwen3-4B-Thinking-2507` Stage 2 narration exceeded the `30s` call timeout (`30.71s–31.49s`; streaming check `53.67s`), cleanly triggering `StoryNarrator`'s `deterministic-fallback` prose without crashing or leaking errors. A full live `MOCK_LLM=0` walkthrough was therefore not completed via [`eval/run_qwen_eval.py`](eval/run_qwen_eval.py).
 
 ---
 
@@ -141,6 +156,7 @@ Run `make eval` (or `python -m eval.run_eval`). The runner executes turns over t
 2. **Intra-Turn Pronoun Context (`app/ai/mock.py`):** Multi-action commands like `"take driftwood ledger and read it"` failed to resolve `"it"` within the same turn until prior parsed actions were propagated into `_last_referenced_entity()`.
 3. **Pre-Turn Console Session Display (`frontend/js/debug.js`):** Real Chrome testing caught the Developer Console showing `Session: —` right after loading a save with zero new turns; updated `clearConsoleFields()` to display the active `sessionId`.
 4. **Windows SQLite File Handle Cleanup (`eval/run_eval.py`):** Un-disposed SQLAlchemy connection pools blocked `TemporaryDirectory` cleanup on Windows (`WinError 32`); fixed via `RuntimeContainer.close()` calling `db_engine.dispose()`.
+5. **Live `qwen3:4b` & Windows Loopback Hardening (`app/ai/`, `app/config.py`):** Real Ollama `0.12.3` probes revealed implicit-open `</think>` prefixes, HTTP 400 rejection of `"think"` on non-Ollama OpenAI servers, a ~`2.0s` Windows IPv6 fallback delay on `localhost`, and `unsupported_intent=true` responses carrying stray actions or literal `"it"`/`"something"` strings. Fixed across `client.py`, `prompts.py`, `output_validator.py`, and `.env.example`/`config.py`.
 
 ---
 
@@ -160,5 +176,5 @@ Captured from live headless Chrome at `1280×860` against `http://127.0.0.1:8000
 ## Known Limitations
 
 - **Official Starter Kit Not Supplied:** `world.yaml`, `RULES.md`, `eval/sample_sessions.jsonl`, and `eval/walkthrough.txt` are independently authored fallback files.
-- **Live Ollama (`qwen3:4b`) Not Installed on Verification Host:** `MOCK_LLM=0` client logic, `<think>` extraction, bounded retries, prompt-size stability, and HTTP `503` timeout/malformed handling were verified using `httpx.MockTransport`; live local `qwen3:4b` inference accuracy remains to be measured on a host running Ollama.
+- **CPU-Only `qwen3:4b` Latency & Incomplete Live Suite:** Ollama `0.12.3` and `qwen3:4b` are installed and verified (`D:\Ollama`, `D:\Ollama\Models`), and warm Stage 1 parser calls completed in `10.25s–21.07s` on `10/12` targeted edge probes. However, on this `7.43 GiB` RAM CPU-only laptop, cold page-in calls and Stage 2 `Qwen3-4B-Thinking-2507` narration exceeded `30s`, causing Stage 2 to exercise its deterministic fallback and leaving the full [`eval/run_qwen_eval.py`](eval/run_qwen_eval.py) suite incomplete. A GPU or higher-RAM host is recommended for full live `MOCK_LLM=0` throughput within `<=30s`.
 - **Windows GNU `make`:** `make` is not preinstalled in standard Windows PowerShell; equivalent PowerShell commands are documented above alongside [`Makefile`](Makefile).

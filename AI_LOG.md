@@ -2,7 +2,7 @@
 
 ## Tools Used
 - Antigravity coding assistant (autonomous multi-phase engineering inside local repository).
-- Local test & verification tools: `pytest`, `httpx.MockTransport`, `uvicorn`, `eval/run_eval.py`.
+- Local test & verification tools: `pytest` (`62` tests), `httpx.MockTransport`, `uvicorn`, `eval/run_eval.py`, `eval/run_qwen_eval.py`, Ollama `0.12.3` (`D:\Ollama\ollama.exe`) + `qwen3:4b` (`D:\Ollama\Models`).
 
 ## Tasks Assisted by AI
 1. Greenfield project scaffolding, configuration management, and architectural documentation (`docs/ARCHITECTURE.md`).
@@ -30,6 +30,9 @@
 4. **Silent Target Bypass on Key `use` Rules & Console Empty Session Display:**
    - *Bug:* `execute_use` ignored invalid targets when `unlocks_matching_locked_exit=True`, and `debug.js` showed `Session: —` before the first turn on a freshly loaded save.
    - *Catch & Fix:* Caught during P0 code audit and live headless Chrome verification; added strict `invalid_target` validation in `app/engine/items.py` and wired `activeSessionId` into `clearConsoleFields()` in `frontend/js/debug.js`.
+5. **Live `qwen3:4b` Implicit `</think>`, Stray Actions on Rejection, & Narrator CPU Timeout (`MOCK_LLM=0`):**
+   - *Bug:* Real Ollama `0.12.3` (`Qwen3 4B Thinking 2507`, `D:\Ollama\Models`) emitted implicit-open `...</think>` prefixes without opening `<think>`, returned non-empty `actions` alongside `unsupported_intent=true`, copied `"it"`/`"something"` placeholders, and exceeded `30s` on cold page-in and Stage 2 `StoryNarrator` prose on `7.43 GiB` CPU hardware.
+   - *Catch & Fix:* Added `...</think>` prefix extraction + `"think": False` (with HTTP 400 fallback) in `app/ai/client.py`, tightened `app/ai/output_validator.py` and `app/ai/prompts.py`, switched default `LLM_BASE_URL` to `127.0.0.1`, and verified `10/12` targeted parser edge probes (`10.25s–21.07s` warm) plus deterministic Stage 2 fallback under `30s` timeouts. Full `eval/run_qwen_eval.py` remains incomplete on this CPU host.
 
 ## Development Hours
 - `[CANDIDATE TO FILL IN — e.g., Total active engineering, official world integration, and demo recording hours]`

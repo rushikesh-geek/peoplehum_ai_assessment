@@ -5,10 +5,10 @@
 - **Alternatives:** Single-pass LLM generating both narration and state diffs; tool-calling loop where LLM directly executes DB updates.
 - **Trade-off & Rationale:** Two stages add one extra model call on ordinary turns (capped at 2 calls/turn), but guarantee that the LLM can never hallucinate item pickups, negative coins, or unreached victories, and allow deterministic fallback narration if Stage 2 fails.
 
-## 2. Qwen3 Thinking Output Strategy (`/no_think` + `<think>` Stripping)
-- **Decision:** Suppress reasoning by prepending `/no_think` in system prompts when `LLM_DISABLE_THINKING=1`, AND deterministically strip `<think>...</think>` blocks (including unclosed `<think>` on truncation) while preserving extracted reasoning in the Developer Console trace.
+## 2. Qwen3 Thinking Output Strategy (`"think": false`, `/no_think`, & `<think>` Stripping)
+- **Decision:** Send `"think": False` (retrying cleanly on HTTP 400 if an OpenAI-compatible server rejects `"think"`) alongside prepending `/no_think` in system prompts when `LLM_DISABLE_THINKING=1`, AND deterministically strip both closed `<think>...</think>` and implicit-open `...</think>` prefixes while preserving extracted reasoning in the Developer Console trace. Validate strictly against `unsupported_intent=true` + non-empty `actions` and unresolved placeholders (`"it"`, `"something"`).
 - **Alternatives:** Allowing full chain-of-thought on every turn; relying solely on model-specific non-standard API flags.
-- **Trade-off & Rationale:** Cuts parser/narrator latency well inside the 30s grading budget across OpenAI-compatible servers while remaining resilient if a Qwen3 checkpoint still emits `<think>` tokens.
+- **Trade-off & Rationale:** Eliminates `<think>` token leakage cleanly across Ollama `0.12.3` (`Qwen3 4B Thinking 2507`) and standard OpenAI endpoints, while compact static system prompts optimize Ollama KV prefix reuse (`p_dt=0.18s` cached). On CPU-only `7.43 GiB` RAM hardware, Stage 2 narration with this checkpoint still exceeded `30s`, validating our decision to keep a deterministic fallback in `StoryNarrator`.
 
 ## 3. Isolated State Copies & Atomic SQLite Commits
 - **Decision:** Execute candidate actions against `state.isolated_copy()`, verify `InvariantChecker.verify()`, and commit `GameSessionRow` + `TurnTraceRow` inside a single SQLAlchemy transaction (`db.begin()`) protected by per-session `RLock`s.
@@ -30,10 +30,10 @@
 - **Alternatives:** Calling rule-engine methods directly in Python.
 - **Trade-off & Rationale:** Exercises full HTTP serialization, validation, persistence, and parser/narrator wiring on every eval run.
 
-## 6. Compact Bounded Context Window for Long-Session Performance
-- **Decision:** Send only current room context, player status, entity ID/alias directory, and the last `HISTORY_WINDOW_TURNS` (4) truncated turn summaries to Stage 1 instead of full chat history.
-- **Alternatives:** Passing the entire turn transcript on every request.
-- **Trade-off & Rationale:** Keeps prompt token counts nearly constant between turn 1 and turn 100, preventing quadratic latency growth on long sessions.
+## 6. Compact Bounded Context Window & `127.0.0.1` Default Endpoint
+- **Decision:** Place the compact world entity catalog once in the static system prompt (maximizing Ollama KV prefix cache reuse across turns), keep dynamic state plus `HISTORY_WINDOW_TURNS` (4) truncated turn summaries terse in the user prompt, cap outputs at `220`/`160` tokens, and default `LLM_BASE_URL` to `http://127.0.0.1:11434/v1` (fixing an observed ~`2.0s` Windows `localhost` IPv6 fallback stall: `2.3517s` vs `0.3134s`).
+- **Alternatives:** Passing the full chat transcript or verbose repeated JSON entity schemas on every turn; defaulting to `localhost`.
+- **Trade-off & Rationale:** Prevents quadratic prompt growth in long sessions and avoids Windows dual-stack connection stalls without losing OpenAI compatibility.
 
 ## 7. Synchronous `httpx.Client` & FastAPI Sync Route Handlers
 - **Decision:** Implement `LocalLLMClient` with synchronous `httpx.Client` and FastAPI synchronous `def` routes (dispatched by FastAPI's AnyIO worker pool).

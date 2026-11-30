@@ -34,5 +34,5 @@ LANTERN frames interactive fiction as an illuminated manuscript set inside a mid
 
 ## Future Improvements
 
-1. Run live `qwen3:4b` inference and accuracy sweeps (`MOCK_LLM=0`) against `world.yaml` and `eval/sample_sessions.jsonl` on a host with Ollama installed, and integrate official PeopleHum starter-kit files if supplied.
-3. Optional collapsible room-graph minimap rendered strictly from discovered rooms in SQLite state.
+1. Complete the full `MOCK_LLM=0` live `qwen3:4b` evaluation sweep ([`eval/run_qwen_eval.py`](eval/run_qwen_eval.py)) on a GPU or higher-RAM host (on the current `7.43 GiB` RAM CPU-only laptop, warm Stage 1 parser probes passed in `10.25s–21.07s` across `10/12` edge cases, while cold page-in calls and Stage 2 `Qwen3-4B-Thinking-2507` narration timed out at `30s` and fell back deterministically), and integrate official PeopleHum starter-kit files if supplied.
+2. Optional collapsible room-graph minimap rendered strictly from discovered rooms in SQLite state.
