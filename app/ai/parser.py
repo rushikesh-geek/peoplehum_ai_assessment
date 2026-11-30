@@ -102,7 +102,7 @@ class IntentParser:
             llm_res = self._client.chat_completion(
                 messages=call_messages,
                 json_mode=True,
-                max_tokens=512,
+                max_tokens=220,
             )
             last_raw = llm_res.raw_content
             last_thinking = llm_res.thinking_text

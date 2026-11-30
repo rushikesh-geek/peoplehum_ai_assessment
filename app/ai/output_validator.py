@@ -23,6 +23,21 @@ from app.domain.models import WorldDefinition
 from app.engine.rules import DIRECTION_ALIASES
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", flags=re.DOTALL | re.IGNORECASE)
+_UNRESOLVED_PLACEHOLDERS = {
+    "it",
+    "this",
+    "that",
+    "them",
+    "they",
+    "something",
+    "someone",
+    "anything",
+    "anyone",
+    "somewhere",
+    "anywhere",
+    "thing",
+    "object",
+}
 
 
 class ParserResponseModel(BaseModel):
@@ -43,6 +58,8 @@ class ParserResponseModel(BaseModel):
                 raise ValueError("clarification_question must be non-empty when needs_clarification=true.")
             if self.actions:
                 raise ValueError("actions must be empty when needs_clarification=true.")
+        if self.unsupported_intent and self.actions:
+            raise ValueError("actions must be empty when unsupported_intent=true.")
         return self
 
 
@@ -163,4 +180,18 @@ def validate_parser_output(
         )
 
     canonical_actions = [_canonicalize_action(a, world) for a in parsed.actions]
+    for act in canonical_actions:
+        for attr in ("item", "target", "direction"):
+            val = getattr(act, attr, None)
+            if isinstance(val, str):
+                low = val.strip().lower()
+                if (
+                    low in _UNRESOLVED_PLACEHOLDERS
+                    and low not in world.items
+                    and low not in world.npcs
+                ):
+                    raise ModelOutputError(
+                        f"Unresolved pronoun or placeholder '{val}' in action '{act.type.value}'; "
+                        "resolve to a concrete world entity or set needs_clarification=true with actions=[]."
+                    )
     return parsed.model_copy(update={"actions": canonical_actions})

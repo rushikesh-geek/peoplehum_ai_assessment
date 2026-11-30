@@ -31,9 +31,15 @@ class LLMCallResult:
 
 
 def extract_qwen_content(raw_text: str) -> tuple[str, str | None]:
-    """Separate any Qwen3 <think>...</think> reasoning from the visible answer."""
+    """Separate any Qwen3 <think>...</think> or implicit-open ...</think> reasoning."""
     thinking_parts = re.findall(r"<think>(.*?)</think>", raw_text, flags=re.DOTALL | re.IGNORECASE)
     cleaned = _THINK_BLOCK_RE.sub("", raw_text)
+    if "</think>" in cleaned.lower():
+        idx = cleaned.lower().rfind("</think>")
+        prefix_thought = cleaned[:idx].strip()
+        if prefix_thought:
+            thinking_parts.append(prefix_thought)
+        cleaned = cleaned[idx + len("</think>") :]
     if "<think>" in cleaned.lower():
         unclosed_match = _UNCLOSED_THINK_RE.search(cleaned)
         if unclosed_match:
@@ -69,6 +75,8 @@ class LocalLLMClient:
             "temperature": self._settings.llm_temperature,
             "max_tokens": max_tokens,
         }
+        if self._settings.llm_disable_thinking:
+            payload["think"] = False
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
 
@@ -81,6 +89,10 @@ class LocalLLMClient:
                 transport=self._transport,
             ) as client:
                 response = client.post(endpoint, headers=headers, json=payload)
+                if response.status_code == 400 and "think" in payload and "think" in response.text.lower():
+                    fallback_payload = dict(payload)
+                    fallback_payload.pop("think", None)
+                    response = client.post(endpoint, headers=headers, json=fallback_payload)
         except (httpx.TimeoutException, httpx.ConnectError, httpx.NetworkError) as exc:
             raise ModelUnavailableError(f"Local LLM endpoint unavailable or timed out: {exc}") from exc
         except httpx.HTTPError as exc:

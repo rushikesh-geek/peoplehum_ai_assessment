@@ -83,7 +83,7 @@ class Settings:
                 )
             ),
             mock_llm=_parse_bool(os.getenv("MOCK_LLM"), True),
-            llm_base_url=os.getenv("LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/"),
+            llm_base_url=os.getenv("LLM_BASE_URL", "http://127.0.0.1:11434/v1").rstrip("/"),
             llm_model=os.getenv("LLM_MODEL", "qwen3:4b"),
             llm_api_key=os.getenv("LLM_API_KEY", "none"),
             llm_timeout_seconds=_parse_float(os.getenv("LLM_TIMEOUT_SECONDS"), 25.0),

@@ -110,7 +110,7 @@ class StoryNarrator:
             llm_res = self._client.chat_completion(
                 messages=messages,
                 json_mode=False,
-                max_tokens=280,
+                max_tokens=160,
             )
             prose = llm_res.content.strip()
             if not prose:
