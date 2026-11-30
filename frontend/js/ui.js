@@ -43,7 +43,8 @@ export function renderHeader(runtimeStatus, sessionDetails) {
 
   if (sessionDetails) {
     const room = sessionDetails.room_info;
-    locPill.textContent = room.chapter ? `${room.chapter} · ${room.name}` : room.name;
+    const shortChapter = room.chapter ? room.chapter.split("—")[0].trim() : "";
+    locPill.textContent = shortChapter ? `${shortChapter} · ${room.name}` : room.name;
     worldBanner.textContent = sessionDetails.world_meta.title;
     turnBadge.textContent = `Session ${sessionDetails.session_id} · Turn ${sessionDetails.turn_count}`;
   }

@@ -20,10 +20,15 @@
 - **Alternatives:** Per-handler ad-hoc checks without a centralized verifier.
 - **Trade-off & Rationale:** Turns subtle bugs in take/drop/buy/sell/consume logic into immediate `InvariantViolationError` failures rather than silent state corruption.
 
-## 5. Strict Opt-In Isolation for Non-Authoritative Development Fixture
-- **Decision:** Keep `./world.yaml` absent until the official starter kit arrives, store the development fixture under `tests/fixtures/dev_non_authoritative_world.yaml` with `authoritative: false`, and refuse to load it unless `ALLOW_DEV_FIXTURE=1` is explicitly configured.
-- **Alternatives:** Shipping a placeholder `world.yaml` at project root.
-- **Trade-off & Rationale:** Prevents an invented fixture from ever silently masquerading as the official assessment world during evaluation or submission.
+## 5. Candidate-Authored Fallback World Under Missing Starter-Kit Policy
+- **Decision:** Because the official PeopleHum candidate-specific starter kit was not supplied, author a complete original fallback world (`world.yaml` — *LANTERN: The Silent Beacon*, 8 rooms, 12 items, 2 locked doors, 2 keys, 1 shopkeeper) plus matching `RULES.md`, 5 scripted sessions (`eval/sample_sessions.jsonl`, 61 turns), and `eval/walkthrough.txt`, while transparently labeling them as candidate-authored fallback artifacts and reporting `official_starter_kit_evaluation` as `unavailable_not_supplied`.
+- **Alternatives:** Leaving `world.yaml` absent and relying solely on a dev fixture; fabricating official starter-kit metrics.
+- **Trade-off & Rationale:** Follows the official brief's documented-assumption rule so the product is 100% playable, testable, and verifiable end-to-end without misrepresenting provenance.
+
+## 9. HTTP-Replayed 3-Section Evaluation With Exit Gating
+- **Decision:** Make `eval/run_eval.py` execute every candidate-authored and adversarial turn over the real HTTP routes (`/api/new`, `/api/turn`), enforce `InvariantChecker` on persisted SQLite state, and exit nonzero if critical thresholds (`rule_violations == 0`, `walkthrough_success == true`, `action_accuracy >= 0.90`, `100%` adversarial pass) fail.
+- **Alternatives:** Calling rule-engine methods directly in Python.
+- **Trade-off & Rationale:** Exercises full HTTP serialization, validation, persistence, and parser/narrator wiring on every eval run.
 
 ## 6. Compact Bounded Context Window for Long-Session Performance
 - **Decision:** Send only current room context, player status, entity ID/alias directory, and the last `HISTORY_WINDOW_TURNS` (4) truncated turn summaries to Stage 1 instead of full chat history.

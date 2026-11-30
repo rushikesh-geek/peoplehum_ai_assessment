@@ -87,7 +87,7 @@ function renderAll() {
     onNewGame: () => startNewAdventure(),
     onOpenLoad: () => openLoadModal(),
   });
-  renderDeveloperConsole(store.traces, store.selectedTraceIndex);
+  renderDeveloperConsole(store.traces, store.selectedTraceIndex, store.sessionId);
   setSubmitting(store.isSubmitting);
 }
 
@@ -251,7 +251,7 @@ function toggleConsole(forceState = null) {
   btn.setAttribute("aria-expanded", String(store.consoleOpen));
   btn.classList.toggle("btn-active", store.consoleOpen);
   if (store.consoleOpen) {
-    renderDeveloperConsole(store.traces, store.selectedTraceIndex);
+    renderDeveloperConsole(store.traces, store.selectedTraceIndex, store.sessionId);
   }
 }
 
@@ -335,7 +335,7 @@ document.getElementById("btn-help").addEventListener("click", () => openModal("m
 
 document.getElementById("dbg-turn-select").addEventListener("change", (e) => {
   store.selectedTraceIndex = Number(e.target.value) || 0;
-  renderDeveloperConsole(store.traces, store.selectedTraceIndex);
+  renderDeveloperConsole(store.traces, store.selectedTraceIndex, store.sessionId);
 });
 
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {

@@ -8,7 +8,7 @@ Players who enjoy atmospheric, puzzle-driven text adventures and want natural la
 
 LANTERN frames interactive fiction as an illuminated manuscript set inside a midnight-navy and brass frame:
 - **Immersion without confusion:** Narrative prose sits front and center on warm parchment, accompanied by an authoritative live sidebar showing location, exits, health, coins, satchel capacity (`x/5`), visible items, and nearby NPCs/merchant stock.
-- **Conversational flexibility:** Players write natural phrasing (`"take the torn note and head east"`, `"ask tomas about the cellar"`, `"buy a wool cloak"`) rather than rigid two-word parser syntax.
+- **Conversational flexibility:** Players write natural phrasing (`"take the tarnished compass and go east"`, `"ask maren about the tide"`, `"buy an oilskin coat"`) rather than rigid two-word parser syntax.
 - **In-world accountability:** Illegal or impossible actions (locked gates, fixed scenery, empty pockets, full packs) are blocked cleanly by the deterministic rule engine and narrated naturally in-world rather than crashing or hallucinating success.
 
 ## Definition of Fun & Fairness
@@ -34,6 +34,5 @@ LANTERN frames interactive fiction as an illuminated manuscript set inside a mid
 
 ## Future Improvements
 
-1. Integrate and tune Stage 1 / Stage 2 prompts against the official starter-kit `world.yaml`, `RULES.md`, `sample_sessions.jsonl`, and `walkthrough.txt` once supplied.
-2. Run live `qwen3:4b` latency and accuracy sweeps (`MOCK_LLM=0`) and capture baseline P50/P90 metrics.
+1. Run live `qwen3:4b` inference and accuracy sweeps (`MOCK_LLM=0`) against `world.yaml` and `eval/sample_sessions.jsonl` on a host with Ollama installed, and integrate official PeopleHum starter-kit files if supplied.
 3. Optional collapsible room-graph minimap rendered strictly from discovered rooms in SQLite state.

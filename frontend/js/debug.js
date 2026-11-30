@@ -2,7 +2,7 @@
  * Developer Console Drawer — Displays genuine backend traces without fabricated data.
  */
 
-export function renderDeveloperConsole(traces, selectedIndex = 0) {
+export function renderDeveloperConsole(traces, selectedIndex = 0, activeSessionId = null) {
   const selectEl = document.getElementById("dbg-turn-select");
   selectEl.replaceChildren();
 
@@ -11,7 +11,7 @@ export function renderDeveloperConsole(traces, selectedIndex = 0) {
     opt.value = "0";
     opt.textContent = "No turns recorded yet";
     selectEl.appendChild(opt);
-    clearConsoleFields();
+    clearConsoleFields(activeSessionId);
     return;
   }
 
@@ -88,9 +88,9 @@ export function renderDeveloperConsole(traces, selectedIndex = 0) {
   );
 }
 
-function clearConsoleFields() {
+function clearConsoleFields(activeSessionId = null) {
+  document.getElementById("dbg-session-id").textContent = activeSessionId || "—";
   for (const id of [
-    "dbg-session-id",
     "dbg-turn-id",
     "dbg-model-id",
     "dbg-player-input",

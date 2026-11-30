@@ -44,6 +44,10 @@ data/logs/
 *.jsonl.tmp
 eval/results/*.tmp
 
+# Build outputs & submission archives
+*.zip
+dist/
+
 # IDE & OS
 .vscode/
 .idea/

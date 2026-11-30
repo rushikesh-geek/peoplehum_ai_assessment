@@ -27,6 +27,9 @@
 3. **Async Event-Loop `socket.socketpair()` Friction in Restricted Windows Sandbox:**
    - *Bug:* Using `asyncio.run(...)` with `httpx.AsyncClient` triggered Windows `ProactorEventLoop` `socket.socketpair()` hangs during sandboxed unit testing.
    - *Catch & Fix:* Caught during Phase 3 test execution; simplified `LocalLLMClient`, `IntentParser`, and `StoryNarrator` to synchronous `httpx.Client` (matching FastAPI's threadpool execution for `def` endpoints) so all unit, AI, persistence, and security tests execute fast and reliably.
+4. **Silent Target Bypass on Key `use` Rules & Console Empty Session Display:**
+   - *Bug:* `execute_use` ignored invalid targets when `unlocks_matching_locked_exit=True`, and `debug.js` showed `Session: —` before the first turn on a freshly loaded save.
+   - *Catch & Fix:* Caught during P0 code audit and live headless Chrome verification; added strict `invalid_target` validation in `app/engine/items.py` and wired `activeSessionId` into `clearConsoleFields()` in `frontend/js/debug.js`.
 
 ## Development Hours
 - `[CANDIDATE TO FILL IN — e.g., Total active engineering, official world integration, and demo recording hours]`
