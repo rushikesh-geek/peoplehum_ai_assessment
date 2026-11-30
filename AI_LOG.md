@@ -1,0 +1,32 @@
+# AI Engineering Log (`AI_LOG.md`)
+
+## Tools Used
+- Antigravity coding assistant (autonomous multi-phase engineering inside local repository).
+- Local test & verification tools: `pytest`, `httpx.MockTransport`, `uvicorn`, `eval/run_eval.py`.
+
+## Tasks Assisted by AI
+1. Greenfield project scaffolding, configuration management, and architectural documentation (`docs/ARCHITECTURE.md`).
+2. Data-driven YAML world loader, referential validator, and centralized `InvariantChecker`.
+3. Deterministic rule engine for all eight action types (`move`, `take`, `drop`, `use`, `talk`, `trade`, `look`, `inventory`), multi-action halt-on-first-failure, and terminal freeze.
+4. Two-stage AI pipeline (`IntentParser`, `StoryNarrator`, `LocalLLMClient` with Qwen3 `<think>` handling, `OutputValidator` with `extra="forbid"`, and data-driven `MockParser` / `MockNarrator`).
+5. SQLite persistence (`SQLAlchemy`), FastAPI contract endpoints, security/integration tests, adversarial evaluation harness, and Vanilla JS/CSS UI + Developer Console.
+
+## Representative Prompts Used
+1. *"Design an independent, strictly data-driven Python architecture separating LLM intent parsing and grounded narration from a deterministic rule engine with centralized item conservation and atomic SQLite commits."*
+2. *"Implement strict Pydantic validation (`extra="forbid"`) for the exact 8 action types and safe `<think>...</think>` extraction for `qwen3:4b` over OpenAI-compatible chat completions."*
+3. *"Build an XSS-safe Vanilla JS/CSS literary adventure interface ('LANTERN') with a warm parchment chronicle, live backend sidebar, Save/Load modals, and a toggleable Developer Console displaying real turn traces."*
+4. *"Create a truthful evaluation runner (`eval/run_eval.py`) that replays official starter-kit files when supplied without inventing metrics when missing, alongside an isolated adversarial/long-session benchmark."*
+
+## Representative AI-Generated Mistakes Caught & Fixed
+1. **Pronoun Context Lookup Missed `LookAction.target`:**
+   - *Bug:* `MockParser._last_referenced_entity()` initially checked only `"item"` and `"npc"` keys inside previous action `args`, ignoring `"target"` from `LookAction`. Consequently, `"inspect torn note"` followed by `"take it"` failed pronoun resolution in `test_mock_parser_handles_multi_action_pronouns_clarification_and_injection`.
+   - *Catch & Fix:* Caught immediately by `pytest`; updated `_last_referenced_entity()` to inspect `args["target"]` against `world.items` / `world.npcs`.
+2. **Windows SQLite File Handle Lock in `TemporaryDirectory` Cleanup:**
+   - *Bug:* `eval/run_eval.py` built a `RuntimeContainer` inside `tempfile.TemporaryDirectory()` without disposing the SQLAlchemy `Engine`, causing Windows `PermissionError [WinError 32]` on `eval.db` deletion.
+   - *Catch & Fix:* Caught by `python -m eval.run_eval` and `tests/unit/test_eval_runner.py`; added `RuntimeContainer.close()` calling `db_engine.dispose()`, wired into both `try/finally` in `run_eval.py` and FastAPI lifespan shutdown.
+3. **Async Event-Loop `socket.socketpair()` Friction in Restricted Windows Sandbox:**
+   - *Bug:* Using `asyncio.run(...)` with `httpx.AsyncClient` triggered Windows `ProactorEventLoop` `socket.socketpair()` hangs during sandboxed unit testing.
+   - *Catch & Fix:* Caught during Phase 3 test execution; simplified `LocalLLMClient`, `IntentParser`, and `StoryNarrator` to synchronous `httpx.Client` (matching FastAPI's threadpool execution for `def` endpoints) so all unit, AI, persistence, and security tests execute fast and reliably.
+
+## Development Hours
+- `[CANDIDATE TO FILL IN — e.g., Total active engineering, official world integration, and demo recording hours]`

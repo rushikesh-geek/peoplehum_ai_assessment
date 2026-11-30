@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import httpx
 from fastapi import Request
+from sqlalchemy import Engine
 
 from app.ai.client import LocalLLMClient
 from app.ai.narrator import StoryNarrator
@@ -26,6 +27,11 @@ class RuntimeContainer:
     settings: Settings
     world: WorldDefinition
     service: GameSessionService
+    db_engine: Engine
+
+    def close(self) -> None:
+        """Dispose pooled database connections cleanly."""
+        self.db_engine.dispose()
 
 
 def build_runtime_container(
@@ -66,7 +72,7 @@ def build_runtime_container(
         engine=game_engine,
         trace_writer=trace_writer,
     )
-    return RuntimeContainer(settings=cfg, world=world, service=service)
+    return RuntimeContainer(settings=cfg, world=world, service=service, db_engine=db_engine)
 
 
 def get_runtime_container(request: Request) -> RuntimeContainer:

@@ -37,7 +37,12 @@ def create_app(
                 settings,
                 llm_transport=llm_transport,
             )
-        yield
+        try:
+            yield
+        finally:
+            c = getattr(application.state, "container", None)
+            if c is not None:
+                c.close()
 
     application = FastAPI(
         title="LANTERN — AI Game Master",
