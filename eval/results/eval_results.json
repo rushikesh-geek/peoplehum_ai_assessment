@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-30T13:37:18.464586+00:00",
+  "generated_at_utc": "2026-11-30T17:02:39.611950+00:00",
   "transport": "in_process_http_asgi_testclient",
   "pipeline_mode": "mock",
   "model": "mock-deterministic",
@@ -20,10 +20,10 @@
     "states_total": 61,
     "walkthrough_success": true,
     "walkthrough_final_status": "won",
-    "p50_latency_ms": 9.734,
-    "p90_latency_ms": 12.981,
-    "first_ten_avg_latency_ms": 9.264,
-    "last_ten_avg_latency_ms": 9.337,
+    "p50_latency_ms": 7.206,
+    "p90_latency_ms": 10.255,
+    "first_ten_avg_latency_ms": 6.444,
+    "last_ten_avg_latency_ms": 7.665,
     "failures": []
   },
   "adversarial_evaluation": {
@@ -34,10 +34,10 @@
     "passed_cases": 53,
     "pass_rate": 1.0,
     "rule_violations": 0,
-    "p50_latency_ms": 9.428,
-    "p90_latency_ms": 10.918,
-    "first_ten_avg_latency_ms": 8.92,
-    "last_ten_avg_latency_ms": 8.947,
+    "p50_latency_ms": 8.018,
+    "p90_latency_ms": 10.428,
+    "first_ten_avg_latency_ms": 6.563,
+    "last_ten_avg_latency_ms": 8.783,
     "failures": []
   },
   "official_starter_kit_evaluation": {

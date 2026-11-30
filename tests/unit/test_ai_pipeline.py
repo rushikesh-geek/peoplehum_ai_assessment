@@ -39,6 +39,11 @@ def test_qwen_thinking_separation() -> None:
     assert cleaned2 == ""
     assert thinking2 == "long reasoning cut off"
 
+    implicit_open = 'Let me think carefully.\n</think>\n{"needs_clarification": false, "actions": []}'
+    cleaned3, thinking3 = extract_qwen_content(implicit_open)
+    assert cleaned3.startswith("{")
+    assert thinking3 == "Let me think carefully."
+
 
 def test_output_validator_forbids_extra_fields_and_limits_actions(world) -> None:
     bad_extra = json.dumps(
@@ -67,6 +72,45 @@ def test_output_validator_forbids_extra_fields_and_limits_actions(world) -> None
     )
     with pytest.raises(ModelOutputError, match="exceeding limit 5"):
         validate_parser_output(too_many, world, max_actions=5)
+
+    unsupported_with_action = json.dumps(
+        {
+            "unsupported_intent": True,
+            "unsupported_reason": "Cheating not allowed.",
+            "actions": [{"type": "take", "item": "torn_note"}],
+        }
+    )
+    with pytest.raises(ModelOutputError, match="failed strict schema validation"):
+        validate_parser_output(unsupported_with_action, world, max_actions=5)
+
+    unresolved = json.dumps(
+        {
+            "needs_clarification": False,
+            "actions": [{"type": "use", "item": "it", "target": "something"}],
+        }
+    )
+    with pytest.raises(ModelOutputError, match="Unresolved pronoun or placeholder"):
+        validate_parser_output(unresolved, world, max_actions=5)
+
+
+def test_client_retries_without_think_on_http_400(tmp_path: Path) -> None:
+    seen_payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        seen_payloads.append(body)
+        if "think" in body:
+            return httpx.Response(400, text="unknown parameter: think")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    settings = Settings.from_env(root=tmp_path)
+    object.__setattr__(settings, "llm_disable_thinking", True)
+    client = LocalLLMClient(settings, transport=httpx.MockTransport(handler))
+    res = client.chat_completion(messages=[{"role": "user", "content": "hi"}])
+    assert res.content == "ok"
+    assert len(seen_payloads) == 2
+    assert "think" in seen_payloads[0]
+    assert "think" not in seen_payloads[1]
 
 
 def test_output_validator_canonicalizes_aliases_and_fenced_json(world) -> None:
